@@ -105,12 +105,16 @@ export default function CalendarYearContent({
   );
 }
 
+const NOINDEX_BEFORE_YEAR = 2025;
+
 export function calendarYearMetadata(year: number) {
   const canonical = calendarYearHref(year);
+  const shouldIndex = year >= NOINDEX_BEFORE_YEAR;
   return {
     title: `Calendario ${year} con semanas ISO | NumeroSemanas`,
     description: `Calendario de ${year} con los 12 meses, los números de semana ISO y los festivos nacionales de España, con opción de ver festivos autonómicos e imprimirlo.`,
     alternates: { canonical },
+    robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       type: "website" as const,
       locale: "es_ES",

@@ -22,6 +22,7 @@ type SubPageProps = { params: Promise<{ slug: string; sub: string }> };
 
 const MIN_YEAR = 2020;
 const MAX_YEAR = 2028;
+const NOINDEX_BEFORE_YEAR = 2025;
 const TERRITORY_SLUGS = new Set(TERRITORIES.map((t) => t.slug));
 const TERRITORY_MAP = new Map(TERRITORIES.map((t) => [t.slug, t.name]));
 
@@ -91,6 +92,7 @@ export async function generateMetadata({ params }: SubPageProps): Promise<Metada
   if (isCommunity(slug) && isYear(sub)) {
     const year = Number(sub);
     const name = TERRITORY_MAP.get(slug as TerritorySlug);
+    const shouldIndex = year >= NOINDEX_BEFORE_YEAR;
 
     if (!name) return { title: "Festivos no encontrados | NumeroSemanas" };
 
@@ -98,6 +100,7 @@ export async function generateMetadata({ params }: SubPageProps): Promise<Metada
       title: `Festivos ${year} en ${name} — Calendario laboral | NumeroSemanas`,
       description: `Calendario completo de festivos de ${year} en ${name}: festivos nacionales, autonómicos y días de descanso oficial.`,
       alternates: { canonical: `/festivos/${slug}/${year}` },
+      robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
       openGraph: {
         type: "website",
         locale: "es_ES",
@@ -114,6 +117,7 @@ export async function generateMetadata({ params }: SubPageProps): Promise<Metada
     const year = Number(slug);
     const holidays = nationalHolidaysForYear(year);
     const holiday = findHoliday(holidays, sub);
+    const shouldIndex = year >= NOINDEX_BEFORE_YEAR;
 
     if (!holiday) return { title: "Festivo no encontrado | NumeroSemanas" };
 
@@ -123,6 +127,7 @@ export async function generateMetadata({ params }: SubPageProps): Promise<Metada
       title: `${holiday.name} ${year} — ${formatLong(date)} | NumeroSemanas`,
       description: `${holiday.name} en ${year} cae el ${capitalize(weekdayName(date))}, ${formatLong(date)}. Consulta si es festivo nacional, autonómico o local.`,
       alternates: { canonical: `/festivos/${year}/${sub}` },
+      robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
       openGraph: {
         type: "article",
         locale: "es_ES",

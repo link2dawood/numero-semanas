@@ -219,12 +219,16 @@ export function getMadridToday(): Date {
   return new Date(year, month - 1, day);
 }
 
+const NOINDEX_BEFORE_YEAR = 2025;
+
 export function weekYearMetadata(year: number) {
+  const shouldIndex = year >= NOINDEX_BEFORE_YEAR;
   return {
     // "lista de fechas" keeps this distinct from the calendar grid page for the same year.
     title: `Semanas de ${year}: lista de fechas ISO | NumeroSemanas`,
     description: `Lista de las ${weeksInYear(year)} semanas ISO de ${year} con sus fechas de lunes a domingo, la paridad de cada semana y los festivos nacionales de España. Copia la lista completa.`,
     alternates: { canonical: weeksYearHref(year) },
+    robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       type: "website" as const,
       locale: "es_ES",

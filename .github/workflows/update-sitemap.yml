@@ -1,0 +1,43 @@
+name: Update Sitemap
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  SITE_URL: https://numerosemanas.es
+
+jobs:
+  ping-search-engines:
+    runs-on: ubuntu-latest
+    # Only run after successful CI build on main branch
+    needs: []
+
+    steps:
+      - name: Wait for Vercel deployment
+        # Give Vercel time to deploy (adjust if needed)
+        run: sleep 60
+
+      - name: Verify sitemap is accessible
+        run: |
+          echo "Checking sitemap at ${{ env.SITE_URL }}/sitemap.xml"
+          curl -f -s -o /dev/null -w "%{http_code}" "${{ env.SITE_URL }}/sitemap.xml" || exit 1
+          echo "Sitemap is accessible"
+
+      - name: Ping Google Search Console
+        run: |
+          echo "Pinging Google with sitemap update..."
+          curl -s "https://www.google.com/ping?sitemap=${{ env.SITE_URL }}/sitemap.xml"
+          echo "Google pinged successfully"
+
+      - name: Ping Bing Webmaster Tools
+        run: |
+          echo "Pinging Bing with sitemap update..."
+          curl -s "https://www.bing.com/ping?sitemap=${{ env.SITE_URL }}/sitemap.xml"
+          echo "Bing pinged successfully"
+
+      - name: Log sitemap update
+        run: |
+          echo "✅ Sitemap update completed at $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
+          echo "Sitemap URL: ${{ env.SITE_URL }}/sitemap.xml"

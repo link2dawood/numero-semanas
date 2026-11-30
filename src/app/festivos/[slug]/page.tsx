@@ -20,6 +20,7 @@ type FestivosSlugPageProps = { params: Promise<{ slug: string }> };
 
 const MIN_YEAR = 2020;
 const MAX_YEAR = 2028;
+const NOINDEX_BEFORE_YEAR = 2025;
 const TERRITORY_SLUGS = new Set(TERRITORIES.map((t) => t.slug));
 
 function isYear(slug: string): boolean {
@@ -55,11 +56,13 @@ export async function generateMetadata({
     const year = Number(slug);
     const verified = hasVerifiedData(year);
     const status = verified ? "" : " (proyectados)";
+    const shouldIndex = year >= NOINDEX_BEFORE_YEAR;
 
     return {
       title: `Festivos ${year} en España — Calendario laboral${status} | NumeroSemanas`,
       description: `Festivos nacionales de ${year} en España según el BOE. Consulta las fechas oficiales, días de descanso y festivos por comunidad autónoma.`,
       alternates: { canonical: `/festivos/${year}` },
+      robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
       openGraph: {
         type: "website",
         locale: "es_ES",

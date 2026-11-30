@@ -44,6 +44,7 @@ type WeekData = {
 // --- Constants ---
 const MIN_YEAR = 2020;
 const MAX_YEAR = 2035;
+const NOINDEX_BEFORE_YEAR = 2025; // Historical pages get noindex to reduce index bloat
 const MONTHS_ES = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
@@ -188,10 +189,14 @@ export async function generateMetadata({
   const dateRange = formatDateRange(data.monday, data.sunday);
   const canonical = `/semana/${week}/${year}`;
 
+  // noindex historical pages to reduce index bloat
+  const shouldIndex = year >= NOINDEX_BEFORE_YEAR;
+
   return {
     title: `Semana ${week} de ${year}: ${dateRange} | NumeroSemanas`,
     description: `La semana ${week} de ${year} abarca del ${dateRange}. Consulta el calendario completo, festivos y si es semana ${data.parity}.`,
     alternates: { canonical },
+    robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       type: "article",
       locale: "es_ES",

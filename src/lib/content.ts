@@ -63,6 +63,14 @@ export const navigationLinks: NavItem[] = [
       { label: "Calendario laboral", href: "/calendario-laboral" },
     ],
   },
+  {
+    label: "Sol y clima",
+    children: [
+      { label: "Amanecer y atardecer", href: "/amanecer-atardecer" },
+      { label: "Días hasta verano", href: "/dias-hasta-verano" },
+      { label: "Cambio de hora 2027", href: "/cambio-hora-2027" },
+    ],
+  },
 ];
 
 // Footer navigation, grouped by topic. scripts/check-links.ts validates the

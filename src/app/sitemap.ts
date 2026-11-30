@@ -23,14 +23,20 @@ function weekDataDate(year: number): Date {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const years = Array.from({ length: 16 }, (_, index) => 2020 + index);
+  // Full range for static generation
+  const allYears = Array.from({ length: 16 }, (_, index) => 2020 + index);
+  // Sitemap focuses on current year ± 1 to reduce index bloat
+  const currentYear = new Date().getFullYear();
+  const sitemapYears = allYears.filter(
+    (year) => year >= currentYear - 1 && year <= currentYear + 1
+  );
   const entries: SitemapEntry[] = [];
 
   // Homepage - updates frequently (shows current week)
   entries.push({ url: SITE_URL, lastModified: new Date() });
 
-  // Week/year routes - lastModified is start of that year
-  for (const year of years) {
+  // Week/year routes - only current year ± 1 (reduces ~800 URLs to ~156)
+  for (const year of sitemapYears) {
     const weeks = weeksInYear(year);
     const lastMod = weekDataDate(year);
     for (let week = 1; week <= weeks; week++) {
@@ -49,8 +55,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  // Holiday routes (2020-2028)
-  const holidayYears = Array.from({ length: 9 }, (_, i) => 2020 + i);
+  // Holiday routes - focus on current year ± 1 to reduce index bloat
+  // (Territory pages for all years generate ~170 URLs per year)
+  const holidayYears = [currentYear - 1, currentYear, currentYear + 1].filter(
+    (y) => y >= 2020 && y <= 2028
+  );
   const holidaySlugs = [
     "ano-nuevo", "reyes", "viernes-santo", "fiesta-del-trabajo",
     "asuncion", "fiesta-nacional", "todos-los-santos", "constitucion",
@@ -74,8 +83,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // Year calendar/weeks pages
-  for (const year of years) {
+  // Year calendar/weeks pages - focus on current year ± 1
+  for (const year of sitemapYears) {
     const lastMod = weekDataDate(year);
     if (year !== 2026) {
       entries.push({ url: `${SITE_URL}/semanas/${year}`, lastModified: lastMod });
