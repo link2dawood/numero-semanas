@@ -204,6 +204,11 @@ export async function generateMetadata({
       title: `Semana ${week} de ${year}`,
       description: `Del ${dateRange}. Semana ${data.parity} según ISO 8601.`,
       siteName: "NumeroSemanas",
+      images: [{ url: `${SITE_URL}/api/og?week=${week}&year=${year}`, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [`${SITE_URL}/api/og?week=${week}&year=${year}`],
     },
   };
 }

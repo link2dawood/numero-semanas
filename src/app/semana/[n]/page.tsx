@@ -26,10 +26,18 @@ export async function generateMetadata({
       description: "La semana solicitada no existe.",
     };
   }
+  const siteUrl = "https://numerosemanas.es";
   return {
     title: `Semana ${week}: elige un año para ver sus fechas | NumeroSemanas`,
     description: `Consulta la semana ISO ${week} en cualquier año desde ${MIN_YEAR} hasta ${MAX_YEAR}. Selecciona un año para ver las fechas exactas de lunes a domingo.`,
     alternates: { canonical: `/semana/${week}` },
+    openGraph: {
+      images: [{ url: `${siteUrl}/api/og?week=${week}`, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [`${siteUrl}/api/og?week=${week}`],
+    },
   };
 }
 

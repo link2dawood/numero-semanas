@@ -82,6 +82,20 @@ export async function generateMetadata({
       siteName: "NumeroSemanas",
       title: `Semana ${week} de ${year} – Semana actual`,
       description: `Consulta el número de semana actual en España: semana ${week} de ${year}.`,
+      images: [
+        {
+          url: `${siteUrl}/api/og?week=${week}`,
+          width: 1200,
+          height: 630,
+          alt: `Semana ${week}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `Semana ${week} de ${year} – Semana actual`,
+      description: `Consulta el número de semana actual en España: semana ${week} de ${year}.`,
+      images: [`${siteUrl}/api/og?week=${week}`],
     },
   };
 }

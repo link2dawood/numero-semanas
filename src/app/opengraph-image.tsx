@@ -1,15 +1,18 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { isoWeek } from "@/lib/weeks";
 
-// Default social preview (Open Graph / X) for every page, in the site palette.
-export const alt = "NumeroSemanas: número de semana ISO, calendarios y festivos de España";
+// Dynamic - regenerates to show current week
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export const alt = "NumeroSemanas: número de semana ISO actual";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OpenGraphImage() {
-  const logo = await readFile(join(process.cwd(), "public/numerosemanas-logo.png"));
-  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
+  // Get current ISO week number
+  const now = new Date();
+  const { week } = isoWeek(now);
 
   return new ImageResponse(
     (
@@ -19,39 +22,52 @@ export default async function OpenGraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
-          background: "#f6f2e8",
-          color: "#2b3620",
+          justifyContent: "center",
+          alignItems: "center",
+          background: "#F7F4E9", // cream
+          fontFamily: "serif",
         }}
       >
+        {/* Main week display */}
         <div
           style={{
             display: "flex",
-            flex: 1,
             flexDirection: "column",
-            justifyContent: "center",
-            padding: "0 80px",
-            gap: 36,
+            alignItems: "center",
+            gap: 0,
           }}
         >
-          <img src={logoSrc} width={660} height={220} alt="" />
-          <div style={{ fontSize: 46, fontWeight: 700, color: "#3f4f2c" }}>
-            Número de semana ISO en España
-          </div>
+          <span
+            style={{
+              fontSize: 180,
+              fontWeight: 700,
+              color: "#354628", // forest
+              letterSpacing: "-4px",
+              lineHeight: 1,
+            }}
+          >
+            Semana {week}
+          </span>
         </div>
+
+        {/* Footer branding */}
         <div
           style={{
+            position: "absolute",
+            bottom: 40,
             display: "flex",
-            background: "#3f4f2c",
-            color: "#f6f2e8",
-            fontSize: 30,
-            padding: "28px 80px",
+            alignItems: "center",
+            gap: 12,
+            color: "#667A4A", // olive
+            fontSize: 32,
           }}
         >
-          Calendarios · Semanas pares e impares · Festivos · numerosemanas.es
+          <span>numerosemanas.es</span>
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+    },
   );
 }
