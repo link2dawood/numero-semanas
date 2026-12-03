@@ -4,6 +4,7 @@ import {
   homeJsonLd,
   serializeJsonLd,
 } from "./structured-data";
+import { SITE_URL } from "./site";
 
 describe("serializeJsonLd", () => {
   it("cannot close the script element and stays valid JSON", () => {
@@ -22,8 +23,8 @@ describe("breadcrumbJsonLd", () => {
       { label: "Lista de semanas 2027" },
     ]) as { itemListElement: { position: number; item?: string }[] };
     expect(list.itemListElement.map((entry) => entry.position)).toEqual([1, 2, 3]);
-    expect(list.itemListElement[0].item).toBe("https://numerosemanas.es/");
-    expect(list.itemListElement[1].item).toBe("https://numerosemanas.es/calendario-2027");
+    expect(list.itemListElement[0].item).toBe(`${SITE_URL}/`);
+    expect(list.itemListElement[1].item).toBe(`${SITE_URL}/calendario-2027`);
     expect(list.itemListElement[2]).not.toHaveProperty("item");
   });
 
@@ -40,6 +41,6 @@ describe("homeJsonLd", () => {
     const website = graph.find((node) => node["@type"] === "WebSite")!;
     const organization = graph.find((node) => node["@type"] === "Organization")!;
     expect(website.publisher).toEqual({ "@id": organization["@id"] });
-    expect(website.url).toBe("https://numerosemanas.es/");
+    expect(website.url).toBe(`${SITE_URL}/`);
   });
 });
