@@ -23,20 +23,15 @@ function weekDataDate(year: number): Date {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // Full range for static generation
+  // Full range for static generation (2020-2035)
   const allYears = Array.from({ length: 16 }, (_, index) => 2020 + index);
-  // Sitemap focuses on current year ± 1 to reduce index bloat
-  const currentYear = new Date().getFullYear();
-  const sitemapYears = allYears.filter(
-    (year) => year >= currentYear - 1 && year <= currentYear + 1
-  );
   const entries: SitemapEntry[] = [];
 
   // Homepage - updates frequently (shows current week)
   entries.push({ url: SITE_URL, lastModified: new Date() });
 
-  // Week/year routes - only current year ± 1 (reduces ~800 URLs to ~156)
-  for (const year of sitemapYears) {
+  // Week/year routes - all years for full coverage
+  for (const year of allYears) {
     const weeks = weeksInYear(year);
     const lastMod = weekDataDate(year);
     for (let week = 1; week <= weeks; week++) {
@@ -55,11 +50,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  // Holiday routes - focus on current year ± 1 to reduce index bloat
-  // (Territory pages for all years generate ~170 URLs per year)
-  const holidayYears = [currentYear - 1, currentYear, currentYear + 1].filter(
-    (y) => y >= 2020 && y <= 2028
-  );
+  // Holiday routes - all years with holiday data (2020-2028)
+  const holidayYears = allYears.filter((y) => y >= 2020 && y <= 2028);
   const holidaySlugs = [
     "ano-nuevo", "reyes", "viernes-santo", "fiesta-del-trabajo",
     "asuncion", "fiesta-nacional", "todos-los-santos", "constitucion",
@@ -83,8 +75,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // Year calendar/weeks pages - focus on current year ± 1
-  for (const year of sitemapYears) {
+  // Year calendar/weeks pages - all years
+  for (const year of allYears) {
     const lastMod = weekDataDate(year);
     if (year !== 2026) {
       entries.push({ url: `${SITE_URL}/semanas/${year}`, lastModified: lastMod });
@@ -104,9 +96,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "calculadora-sumar-dias",
     "dias-hasta-ano-nuevo",
     "dias-hasta-verano",
+    "dias-hasta-navidad",
     "planificador-vacaciones",
     "calculadora-horas-trabajo",
     "planificador-proyectos",
+    "puentes-2027",
+    "cambio-horario-2027",
+    "dias-laborables-2027",
+    "fases-lunares-2027",
+    "cuantas-semanas-tiene-un-mes",
     ...indexableFooterPageSlugs,
   ];
 
