@@ -6,8 +6,11 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   // Include pdfkit standard fonts for @react-pdf/renderer in serverless bundles
   outputFileTracingIncludes: {
-    "/api/pdf/*": ["./node_modules/pdfkit/js/standard-fonts/**/*"],
+    "/api/pdf/semanas/\\[year\\]": ["node_modules/pdfkit/js/standard-fonts/**/*"],
+    "/api/pdf/semanas-2027": ["node_modules/pdfkit/js/standard-fonts/**/*"],
   },
+  // Ensure @react-pdf dependencies are properly traced
+  serverExternalPackages: ["@react-pdf/renderer"],
   // Next 15 streams metadata of dynamic pages (the home page) into <body> for
   // user agents outside its "HTML-limited bots" list, Googlebot included.
   // Matching every agent keeps <title>, description and canonical in <head>
