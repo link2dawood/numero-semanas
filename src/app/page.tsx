@@ -10,6 +10,7 @@ import ParityAndIso from "@/components/sections/ParityAndIso";
 import ToolsGrid from "@/components/sections/ToolsGrid";
 import WeekHero from "@/components/hero/WeekHero";
 import { getFaqs } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
 import { homeJsonLd } from "@/lib/structured-data";
 import {
   addDays,
@@ -33,8 +34,6 @@ function weekRange(date: Date): string {
 }
 
 export const revalidate = 3600;
-
-const siteUrl = "https://numerosemanas.es";
 
 type HomeProps = {
   searchParams: Promise<{ fecha?: string | string[] }>;
@@ -78,13 +77,13 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       locale: "es_ES",
-      url: new URL(canonical, siteUrl).toString(),
+      url: new URL(canonical, SITE_URL).toString(),
       siteName: "NumeroSemanas",
       title: `Semana ${week} de ${year} – Semana actual`,
       description: `Consulta el número de semana actual en España: semana ${week} de ${year}.`,
       images: [
         {
-          url: `${siteUrl}/api/og?week=${week}`,
+          url: `${SITE_URL}/api/og?week=${week}`,
           width: 1200,
           height: 630,
           alt: `Semana ${week}`,
@@ -95,7 +94,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: `Semana ${week} de ${year} – Semana actual`,
       description: `Consulta el número de semana actual en España: semana ${week} de ${year}.`,
-      images: [`${siteUrl}/api/og?week=${week}`],
+      images: [`${SITE_URL}/api/og?week=${week}`],
     },
   };
 }

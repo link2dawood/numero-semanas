@@ -8,119 +8,214 @@ import { weeksInYear } from "@/lib/weeks";
 // Only canonical, indexable URLs belong here. Excluded on purpose:
 // - "semanas/2026", "calendario/2027": 308 redirects to their canonical pages.
 // - consolidated URLs that 301 to a primary page (see consolidatedRedirects).
+// - API, PDF, ICS endpoints (blocked in robots.txt).
+// - Future years beyond planning horizon (current + 2).
 
-type SitemapEntry = { url: string; lastModified?: Date };
+type SitemapEntry = {
+  url: string;
+  lastModified?: Date;
+  changeFrequency?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
+  priority?: number;
+};
 
-// Last content update date for static tool pages
-const TOOLS_UPDATED = new Date("2026-11-25");
-// Holiday data is typically published in October of the previous year
+// Content update milestone (used for lastModified on pages without year-specific data)
+const CONTENT_UPDATED = new Date("2026-11-25");
+
+// Current year for calculating ranges
+const CURRENT_YEAR = new Date().getFullYear();
+// Week pages before this year have noindex, so exclude from sitemap
+const NOINDEX_BEFORE_YEAR = 2025;
+// Include years from NOINDEX_BEFORE_YEAR up to current + 2 for forward planning
+const FIRST_YEAR = NOINDEX_BEFORE_YEAR;
+const LAST_YEAR = Math.min(CURRENT_YEAR + 2, 2035);
+
+// Holiday data availability (published ~October of previous year)
+// Align with the page's NOINDEX_BEFORE_YEAR to avoid sitemap/noindex conflicts
+const FIRST_HOLIDAY_YEAR = NOINDEX_BEFORE_YEAR;
+const LAST_HOLIDAY_YEAR = 2028;
+
 function holidayDataDate(year: number): Date {
+  // Holiday data is typically published in October of the previous year
   return new Date(`${year - 1}-10-15`);
 }
-// Week data is immutable for a given year (ISO calendar is fixed)
+
 function weekDataDate(year: number): Date {
-  return new Date(`${year}-01-01`);
+  // ISO week calendar is immutable; use Jan 1 of that year or when data was added
+  const dataDate = new Date(`${year}-01-01`);
+  // For future years, use the date data was prepared, not a future date
+  return dataDate > CONTENT_UPDATED ? CONTENT_UPDATED : dataDate;
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // Full range for static generation (2020-2035)
-  const allYears = Array.from({ length: 16 }, (_, index) => 2020 + index);
   const entries: SitemapEntry[] = [];
 
-  // Homepage - updates frequently (shows current week)
-  entries.push({ url: SITE_URL, lastModified: new Date() });
+  // ─────────────────────────────────────────────────────────────────────────
+  // Homepage - high priority, updates weekly (shows current week)
+  // ─────────────────────────────────────────────────────────────────────────
+  entries.push({
+    url: SITE_URL,
+    lastModified: CONTENT_UPDATED,
+    changeFrequency: "weekly",
+    priority: 1.0,
+  });
 
-  // Week/year routes - all years for full coverage
-  for (const year of allYears) {
+  // ─────────────────────────────────────────────────────────────────────────
+  // Week/Year pages: /semana/{week}/{year}
+  // Only include years within reasonable range (2020 to current+2)
+  // ─────────────────────────────────────────────────────────────────────────
+  for (let year = FIRST_YEAR; year <= LAST_YEAR; year++) {
     const weeks = weeksInYear(year);
     const lastMod = weekDataDate(year);
     for (let week = 1; week <= weeks; week++) {
       entries.push({
         url: `${SITE_URL}/semana/${week}/${year}`,
         lastModified: lastMod,
+        changeFrequency: "yearly",
+        priority: year === CURRENT_YEAR ? 0.8 : 0.6,
       });
     }
   }
 
-  // Week-only routes (redirect to current year, but canonical)
+  // ─────────────────────────────────────────────────────────────────────────
+  // Week-only pages: /semana/{week}
+  // These are year selectors. Include weeks 1-52 always; week 53 is valid
+  // (shows which years have it).
+  // ─────────────────────────────────────────────────────────────────────────
   for (let week = 1; week <= 53; week++) {
     entries.push({
       url: `${SITE_URL}/semana/${week}`,
-      lastModified: TOOLS_UPDATED,
+      lastModified: CONTENT_UPDATED,
+      changeFrequency: "yearly",
+      priority: 0.5,
     });
   }
 
-  // Holiday routes - all years with holiday data (2020-2028)
-  const holidayYears = allYears.filter((y) => y >= 2020 && y <= 2028);
+  // ─────────────────────────────────────────────────────────────────────────
+  // Year overview pages: /semanas/{year} and /calendario/{year}
+  // Excludes redirecting aliases (2026→semanas-2026, 2027→calendario-2027)
+  // ─────────────────────────────────────────────────────────────────────────
+  for (let year = FIRST_YEAR; year <= LAST_YEAR; year++) {
+    const lastMod = weekDataDate(year);
+    if (year !== 2026) {
+      entries.push({
+        url: `${SITE_URL}/semanas/${year}`,
+        lastModified: lastMod,
+        changeFrequency: "yearly",
+        priority: year === CURRENT_YEAR ? 0.9 : 0.7,
+      });
+    }
+    if (year !== 2027) {
+      entries.push({
+        url: `${SITE_URL}/calendario/${year}`,
+        lastModified: lastMod,
+        changeFrequency: "yearly",
+        priority: year === CURRENT_YEAR ? 0.9 : 0.7,
+      });
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Holiday pages: /festivos/{year}, /festivos/{year}/{holiday}, /festivos/{territory}/{year}
+  // Limited to years with verified holiday data (2020-2028)
+  // ─────────────────────────────────────────────────────────────────────────
   const holidaySlugs = [
-    "ano-nuevo", "reyes", "viernes-santo", "fiesta-del-trabajo",
-    "asuncion", "fiesta-nacional", "todos-los-santos", "constitucion",
-    "inmaculada", "navidad",
+    "ano-nuevo",
+    "reyes",
+    "viernes-santo",
+    "fiesta-del-trabajo",
+    "asuncion",
+    "fiesta-nacional",
+    "todos-los-santos",
+    "constitucion",
+    "inmaculada",
+    "navidad",
   ];
 
-  for (const year of holidayYears) {
+  for (let year = FIRST_HOLIDAY_YEAR; year <= LAST_HOLIDAY_YEAR; year++) {
     const lastMod = holidayDataDate(year);
-    entries.push({ url: `${SITE_URL}/festivos/${year}`, lastModified: lastMod });
+    const isCurrentYear = year === CURRENT_YEAR;
+
+    // Year overview
+    entries.push({
+      url: `${SITE_URL}/festivos/${year}`,
+      lastModified: lastMod,
+      changeFrequency: "yearly",
+      priority: isCurrentYear ? 0.9 : 0.7,
+    });
+
+    // Individual holiday pages
     for (const slug of holidaySlugs) {
       entries.push({
         url: `${SITE_URL}/festivos/${year}/${slug}`,
         lastModified: lastMod,
+        changeFrequency: "yearly",
+        priority: isCurrentYear ? 0.7 : 0.5,
       });
     }
+
+    // Territory pages
     for (const territory of TERRITORIES) {
       entries.push({
         url: `${SITE_URL}/festivos/${territory.slug}/${year}`,
         lastModified: lastMod,
+        changeFrequency: "yearly",
+        priority: isCurrentYear ? 0.8 : 0.6,
       });
     }
   }
 
-  // Year calendar/weeks pages - all years
-  for (const year of allYears) {
-    const lastMod = weekDataDate(year);
-    if (year !== 2026) {
-      entries.push({ url: `${SITE_URL}/semanas/${year}`, lastModified: lastMod });
-    }
-    if (year !== 2027) {
-      entries.push({ url: `${SITE_URL}/calendario/${year}`, lastModified: lastMod });
-    }
-  }
-
-  // Static feature pages - use TOOLS_UPDATED
+  // ─────────────────────────────────────────────────────────────────────────
+  // Static feature pages (calculators, tools, yearly specials)
+  // ─────────────────────────────────────────────────────────────────────────
   const staticPages = [
+    // Current year specials
     "semanas-2026",
     "lista-semanas-2027",
     "calendario-2027",
-    "widget",
-    "calculadora-dias-entre-fechas",
-    "calculadora-sumar-dias",
-    "dias-hasta-ano-nuevo",
-    "dias-hasta-verano",
-    "dias-hasta-navidad",
-    "planificador-vacaciones",
-    "calculadora-horas-trabajo",
-    "planificador-proyectos",
     "puentes-2027",
     "cambio-horario-2027",
     "dias-laborables-2027",
     "fases-lunares-2027",
+    // Tools (widget is embed-only, its landing page is widget-numero-semana in footer pages)
+    "calculadora-dias-entre-fechas",
+    "calculadora-sumar-dias",
+    "calculadora-horas-trabajo",
+    "planificador-vacaciones",
+    "planificador-proyectos",
+    // Countdowns
+    "dias-hasta-ano-nuevo",
+    "dias-hasta-verano",
+    "dias-hasta-navidad",
+    // Reference
     "cuantas-semanas-tiene-un-mes",
+    // Footer/resource pages
     ...indexableFooterPageSlugs,
   ];
 
   for (const page of staticPages) {
-    entries.push({ url: `${SITE_URL}/${page}`, lastModified: TOOLS_UPDATED });
-  }
-
-  // Sun/sunrise pages
-  for (const city of sunCities) {
     entries.push({
-      url: `${SITE_URL}/amanecer-atardecer/${city.slug}`,
-      lastModified: TOOLS_UPDATED,
+      url: `${SITE_URL}/${page}`,
+      lastModified: CONTENT_UPDATED,
+      changeFrequency: "monthly",
+      priority: 0.6,
     });
   }
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // Sun/sunrise pages: /amanecer-atardecer/{city}
+  // ─────────────────────────────────────────────────────────────────────────
+  for (const city of sunCities) {
+    entries.push({
+      url: `${SITE_URL}/amanecer-atardecer/${city.slug}`,
+      lastModified: CONTENT_UPDATED,
+      changeFrequency: "daily",
+      priority: 0.5,
+    });
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
   // Deduplicate by URL (keep first occurrence)
+  // ─────────────────────────────────────────────────────────────────────────
   const seen = new Set<string>();
   return entries.filter((entry) => {
     if (seen.has(entry.url)) return false;

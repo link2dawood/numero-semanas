@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqBlock from "@/components/FaqBlock";
 import JsonLd from "@/components/JsonLd";

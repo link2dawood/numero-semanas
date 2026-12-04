@@ -6,7 +6,7 @@ import {
 
 const baseUrl = process.env.BASE_URL ?? "http://localhost:3000";
 // Canonical URLs always point at the production domain, whatever BASE_URL is.
-const siteUrl = "https://numerosemanas.es";
+const siteUrl = "https://www.numerosemanas.es";
 // EXPECT_STAGING=true audits a staging build: indexing must be blocked
 // (robots.txt Disallow + X-Robots-Tag noindex); all other checks still run.
 const expectStaging = process.env.EXPECT_STAGING === "true";
@@ -338,7 +338,7 @@ function auditJsonLd(path: string, html: string): string[] {
     });
     const nav = /<nav\b[^>]*aria-label="Migas de pan"[^>]*>([\s\S]*?)<\/nav>/i.exec(html)?.[1] ?? "";
     const visible = [...nav.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((match) =>
-      decodeEntities(match[1].replace(/<span aria-hidden="true">\/<\/span>/g, "").replace(/<[^>]+>/g, "")).trim(),
+      decodeEntities(match[1].replace(/<span[^>]*aria-hidden="true"[^>]*>\/<\/span>/g, "").replace(/<[^>]+>/g, "")).trim(),
     );
     const names = items.map((entry) => entry.name);
     if (visible.join(" / ") !== names.join(" / ")) {

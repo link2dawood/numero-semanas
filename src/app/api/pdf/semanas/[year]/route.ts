@@ -382,7 +382,20 @@ export async function GET(request: Request, { params }: RouteContext) {
     }),
   );
 
-  const pdf = await renderToBuffer(document);
+  let pdf: Buffer;
+  try {
+    pdf = await renderToBuffer(document);
+  } catch (error) {
+    console.error("PDF generation failed:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return new Response(
+      JSON.stringify({ error: "PDF generation failed", details: message }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
 
   // Build filename
   let filename = `Semanas-${year}`;
@@ -401,6 +414,7 @@ export async function GET(request: Request, { params }: RouteContext) {
       "Content-Type": "application/pdf",
       "Content-Disposition": `attachment; filename="${filename}"`,
       "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+      "X-Robots-Tag": "noindex",
     },
   });
 }

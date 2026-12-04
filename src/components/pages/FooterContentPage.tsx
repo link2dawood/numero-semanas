@@ -725,7 +725,7 @@ export function WeekWidget({
         <p className="mb-0 mt-1 text-muted">
           {week.year} · {isEnglish ? "Monday to Sunday" : "lunes a domingo"}
         </p>
-        <a href="https://numerosemanas.es" className="mt-4 inline-flex text-sm font-semibold text-olive-dark">
+        <a href="https://www.numerosemanas.es" className="mt-4 inline-flex text-sm font-semibold text-olive-dark">
           NumeroSemanas
         </a>
       </article>

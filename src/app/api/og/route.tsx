@@ -98,6 +98,7 @@ export async function GET(request: NextRequest) {
       headers: {
         // Cache for 1 week, but allow revalidation
         "Cache-Control": "public, max-age=604800, stale-while-revalidate=86400",
+        "X-Robots-Tag": "noindex",
       },
     },
   );

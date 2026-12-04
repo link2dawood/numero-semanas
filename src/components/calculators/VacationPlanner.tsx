@@ -68,7 +68,6 @@ function findLongWeekends(start: Date, end: Date, holidays: { date: string; name
 
     // Thursday holiday → potential 4-day weekend (Thu-Sun)
     if (dayOfWeek === 4) {
-      const friday = addDays(hDate, 1);
       results.push({
         description: `${h.name} cae en jueves: puente de 4 días`,
         dates: `${formatLong(hDate)} - ${formatLong(addDays(hDate, 3))}`,
@@ -76,7 +75,6 @@ function findLongWeekends(start: Date, end: Date, holidays: { date: string; name
     }
     // Tuesday holiday → potential 4-day weekend (Sat-Tue)
     else if (dayOfWeek === 2) {
-      const monday = addDays(hDate, -1);
       results.push({
         description: `${h.name} cae en martes: puente de 4 días`,
         dates: `${formatLong(addDays(hDate, -3))} - ${formatLong(hDate)}`,

@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "numerosemanas.es" }],
+      "destination": "https://www.numerosemanas.es/:path*",
+      "permanent": true
+    }
+  ],
   "functions": {
     "src/app/api/pdf/**/*.ts": {
       "maxDuration": 30,

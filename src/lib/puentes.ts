@@ -5,7 +5,6 @@
  */
 
 import { nationalHolidaysForYear } from "./holidays";
-import { capitalize, weekdayName } from "./weeks";
 
 export type Puente = {
   holiday: string;
@@ -25,13 +24,6 @@ function addDays(date: Date, days: number): Date {
   const result = new Date(date);
   result.setDate(result.getDate() + days);
   return result;
-}
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "long",
-  });
 }
 
 export function calculatePuentes(year: number): Puente[] {

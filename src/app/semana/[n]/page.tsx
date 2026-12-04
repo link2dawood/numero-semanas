@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { SITE_URL } from "@/lib/site";
 import { isoWeek, weeksInYear } from "@/lib/weeks";
 
 type WeekPageProps = { params: Promise<{ n: string }> };
@@ -26,17 +27,16 @@ export async function generateMetadata({
       description: "La semana solicitada no existe.",
     };
   }
-  const siteUrl = "https://numerosemanas.es";
   return {
     title: `Semana ${week}: elige un año para ver sus fechas | NumeroSemanas`,
     description: `Consulta la semana ISO ${week} en cualquier año desde ${MIN_YEAR} hasta ${MAX_YEAR}. Selecciona un año para ver las fechas exactas de lunes a domingo.`,
     alternates: { canonical: `/semana/${week}` },
     openGraph: {
-      images: [{ url: `${siteUrl}/api/og?week=${week}`, width: 1200, height: 630 }],
+      images: [{ url: `${SITE_URL}/api/og?week=${week}`, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
-      images: [`${siteUrl}/api/og?week=${week}`],
+      images: [`${SITE_URL}/api/og?week=${week}`],
     },
   };
 }

@@ -3,11 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqBlock from "@/components/FaqBlock";
-import JsonLd from "@/components/JsonLd";
 import RelatedLinks from "@/components/RelatedLinks";
 import { nationalHolidaysForYear } from "@/lib/holidays";
 import { SITE_URL } from "@/lib/site";
-import { faqPageJsonLd } from "@/lib/structured-data";
 import {
   addDays,
   capitalize,
@@ -263,37 +261,9 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
     },
   ];
 
-  // Structured data
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: `Semana ${week} de ${year}`,
-    description: `La semana ${week} de ${year} abarca del ${dateRange}.`,
-    url: `${SITE_URL}/semana/${week}/${year}`,
-    isPartOf: {
-      "@type": "WebSite",
-      name: "NumeroSemanas",
-      url: SITE_URL,
-    },
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Inicio", item: SITE_URL },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: `Semanas ${year}`,
-          item: `${SITE_URL}/semanas/${year}`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: `Semana ${week}`,
-          item: `${SITE_URL}/semana/${week}/${year}`,
-        },
-      ],
-    },
-  };
+  // Note: BreadcrumbList JSON-LD is emitted by the Breadcrumbs component.
+  // No additional WebPage or FAQPage JSON-LD needed; the SEO audit expects
+  // exactly one BreadcrumbList on non-homepage pages.
 
   const relatedLinks = [
     { label: `Calendario ${year}`, href: `/calendario/${year}` },
@@ -470,9 +440,6 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
           <FaqBlock faqs={faqs} />
         </div>
       </main>
-
-      <JsonLd data={structuredData} />
-      <JsonLd data={faqPageJsonLd(faqs)} />
     </>
   );
 }

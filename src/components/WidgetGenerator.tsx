@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SITE_URL } from "@/lib/site";
 
 export default function WidgetGenerator() {
   const [size, setSize] = useState("medium");
@@ -9,7 +10,7 @@ export default function WidgetGenerator() {
   const [copied, setCopied] = useState(false);
   const query = new URLSearchParams({ size, theme, lang: language }).toString();
   const url = `/widget?${query}`;
-  const code = `<iframe src="https://numerosemanas.es${url}" title="Número de semana ISO" width="${size === "small" ? 220 : 320}" height="150" loading="lazy"></iframe>`;
+  const code = `<iframe src="${SITE_URL}${url}" title="Número de semana ISO" width="${size === "small" ? 220 : 320}" height="150" loading="lazy"></iframe>`;
 
   async function copyCode() {
     await navigator.clipboard.writeText(code);

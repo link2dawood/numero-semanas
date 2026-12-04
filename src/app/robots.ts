@@ -6,7 +6,12 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/"],
+      disallow: [
+        // API endpoints (PDF, ICS, OG images, contact form)
+        "/api/",
+        // Widget embed page (meant for iframes, not direct indexing)
+        "/widget",
+      ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

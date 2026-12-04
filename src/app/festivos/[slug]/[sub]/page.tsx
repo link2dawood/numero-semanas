@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqBlock from "@/components/FaqBlock";
-import JsonLd from "@/components/JsonLd";
 import RelatedLinks from "@/components/RelatedLinks";
 import {
   nationalHolidaysForYear,
@@ -15,7 +14,6 @@ import {
   type TerritorySlug,
 } from "@/lib/holidays";
 import { SITE_URL } from "@/lib/site";
-import { faqPageJsonLd } from "@/lib/structured-data";
 import { capitalize, formatLong, weekdayName, isoWeek } from "@/lib/weeks";
 
 type SubPageProps = { params: Promise<{ slug: string; sub: string }> };
@@ -204,13 +202,8 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
       : null,
   ].filter(Boolean) as { label: string; href: string }[];
 
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: `Festivos ${year} en ${name}`,
-    description: `Calendario de festivos de ${year} en ${name}.`,
-    url: `${SITE_URL}/festivos/${community}/${year}`,
-  };
+  // Note: BreadcrumbList JSON-LD is emitted by the Breadcrumbs component.
+  // No additional WebPage or FAQPage JSON-LD needed.
 
   return (
     <>
@@ -395,9 +388,6 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
           <FaqBlock faqs={faqs} />
         </div>
       </main>
-
-      <JsonLd data={structuredData} />
-      <JsonLd data={faqPageJsonLd(faqs)} />
     </>
   );
 }
@@ -456,20 +446,8 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
     { label: `Calendario ${year}`, href: `/calendario/${year}` },
   ];
 
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name: holiday.name,
-    startDate: holiday.date,
-    endDate: holiday.date,
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    eventStatus: "https://schema.org/EventScheduled",
-    location: {
-      "@type": "Country",
-      name: "España",
-    },
-    description: `${holiday.name} es un festivo ${holiday.scope === "national" ? "nacional" : "regional"} en España.`,
-  };
+  // Note: BreadcrumbList JSON-LD is emitted by the Breadcrumbs component.
+  // No additional Event or FAQPage JSON-LD needed.
 
   return (
     <>
@@ -591,9 +569,6 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
           <FaqBlock faqs={faqs} />
         </div>
       </main>
-
-      <JsonLd data={structuredData} />
-      <JsonLd data={faqPageJsonLd(faqs)} />
     </>
   );
 }

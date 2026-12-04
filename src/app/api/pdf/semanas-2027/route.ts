@@ -289,13 +289,27 @@ export async function GET() {
     }),
   );
 
-  const pdf = await renderToBuffer(document);
+  let pdf: Buffer;
+  try {
+    pdf = await renderToBuffer(document);
+  } catch (error) {
+    console.error("PDF generation failed:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return new Response(
+      JSON.stringify({ error: "PDF generation failed", details: message }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
 
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": 'attachment; filename="Semanas-2027-NumeroSemanas.pdf"',
       "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+      "X-Robots-Tag": "noindex",
     },
   });
 }

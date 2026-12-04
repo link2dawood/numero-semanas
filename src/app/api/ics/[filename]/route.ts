@@ -169,6 +169,7 @@ export async function GET(request: Request, { params }: RouteContext) {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": `attachment; filename="${outputFilename}"`,
       "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+      "X-Robots-Tag": "noindex",
     },
   });
 }

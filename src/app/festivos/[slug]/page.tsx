@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqBlock from "@/components/FaqBlock";
-import JsonLd from "@/components/JsonLd";
 import RelatedLinks from "@/components/RelatedLinks";
 import {
   nationalHolidaysForYear,
@@ -13,7 +12,6 @@ import {
   type TerritorySlug,
 } from "@/lib/holidays";
 import { SITE_URL } from "@/lib/site";
-import { faqPageJsonLd } from "@/lib/structured-data";
 import { capitalize, formatLong, weekdayName } from "@/lib/weeks";
 
 type FestivosSlugPageProps = { params: Promise<{ slug: string }> };
@@ -136,18 +134,8 @@ export default async function FestivosSlugPage({ params }: FestivosSlugPageProps
       : null,
   ].filter(Boolean) as { label: string; href: string }[];
 
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: `Festivos ${year} en España`,
-    description: `Calendario de festivos nacionales de ${year} según el BOE.`,
-    url: `${SITE_URL}/festivos/${year}`,
-    isPartOf: {
-      "@type": "WebSite",
-      name: "NumeroSemanas",
-      url: SITE_URL,
-    },
-  };
+  // Note: BreadcrumbList JSON-LD is emitted by the Breadcrumbs component.
+  // No additional WebPage or FAQPage JSON-LD needed.
 
   return (
     <>
@@ -314,9 +302,6 @@ export default async function FestivosSlugPage({ params }: FestivosSlugPageProps
           <FaqBlock faqs={faqs} />
         </div>
       </main>
-
-      <JsonLd data={structuredData} />
-      <JsonLd data={faqPageJsonLd(faqs)} />
     </>
   );
 }
