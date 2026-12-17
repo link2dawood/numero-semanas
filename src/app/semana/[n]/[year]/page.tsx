@@ -6,6 +6,8 @@ import FaqBlock from "@/components/FaqBlock";
 import RelatedLinks from "@/components/RelatedLinks";
 import { nationalHolidaysForYear } from "@/lib/holidays";
 import { SITE_URL } from "@/lib/site";
+import { getWeekFacts, calculateWorkingDays } from "@/lib/week-facts";
+import { getWeekUniqueContent } from "@/lib/week-unique-content";
 import {
   addDays,
   capitalize,
@@ -186,13 +188,28 @@ export async function generateMetadata({
 
   const dateRange = formatDateRange(data.monday, data.sunday);
   const canonical = `/semana/${week}/${year}`;
+  const weekFactsForMeta = getWeekFacts(week);
 
   // noindex historical pages to reduce index bloat
   const shouldIndex = year >= NOINDEX_BEFORE_YEAR;
 
+  // Get unique content for richer metadata
+  const uniqueContentForMeta = getWeekUniqueContent(week);
+
+  // Build a richer description with unique content
+  const descriptionParts = [
+    `La semana ${week} de ${year} abarca del ${dateRange}.`,
+    `Es semana ${data.parity}.`,
+    uniqueContentForMeta.timeOfYear.split(".")[0] + ".",
+  ];
+  if (weekFactsForMeta.events.length > 0) {
+    descriptionParts.push(weekFactsForMeta.events[0] + ".");
+  }
+  const richDescription = descriptionParts.join(" ").slice(0, 160);
+
   return {
     title: `Semana ${week} de ${year}: ${dateRange} | NumeroSemanas`,
-    description: `La semana ${week} de ${year} abarca del ${dateRange}. Consulta el calendario completo, festivos y si es semana ${data.parity}.`,
+    description: richDescription,
     alternates: { canonical },
     robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
@@ -232,13 +249,18 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
   const status = getWeekStatus(data.monday, data.sunday);
   const dateRange = formatDateRange(data.monday, data.sunday);
 
+  // Get unique facts for this week
+  const weekFactsData = getWeekFacts(week);
+  const workingDaysInfo = calculateWorkingDays(data.holidays);
+  const uniqueContent = getWeekUniqueContent(week);
+
   // Navigation: previous and next week
   const prevWeek = week > 1 ? week - 1 : weeksInYear(year - 1);
   const prevYear = week > 1 ? year : year - 1;
   const nextWeek = week < data.totalWeeksInYear ? week + 1 : 1;
   const nextYear = week < data.totalWeeksInYear ? year : year + 1;
 
-  // FAQs specific to this week
+  // FAQs specific to this week - enhanced with more questions
   const faqs = [
     {
       question: `¿Qué fechas tiene la semana ${week} de ${year}?`,
@@ -249,6 +271,10 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
       answer: `La semana ${week} es <strong>${data.parity}</strong>. Esto es útil para turnos de trabajo, custodia compartida y recogida de basuras.`,
     },
     {
+      question: `¿Cuántos días laborables tiene la semana ${week} de ${year}?`,
+      answer: `La semana ${week} de ${year} tiene <strong>${workingDaysInfo.total} días laborables</strong>. ${workingDaysInfo.details}.`,
+    },
+    {
       question: `¿Hay festivos en la semana ${week} de ${year}?`,
       answer:
         data.holidays.length > 0
@@ -256,24 +282,50 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
           : `No hay festivos nacionales en la semana ${week} de ${year}. Consulta los festivos autonómicos y locales de tu zona.`,
     },
     {
+      question: `¿Qué época del año es la semana ${week}?`,
+      answer: `La semana ${week} corresponde a <strong>${weekFactsData.season.toLowerCase()}</strong>. ${weekFactsData.nature ?? ""}`,
+    },
+    {
       question: `¿Cuántas semanas tiene el año ${year}?`,
       answer: `El año ${year} tiene <strong>${data.totalWeeksInYear} semanas</strong> según la norma ISO 8601.`,
     },
   ];
 
+  // FAQPage structured data for better SEO
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map((faq) => ({
+      "@type": "Question",
+      "name": faq.question,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": faq.answer.replace(/<[^>]*>/g, ""), // Strip HTML for schema
+      },
+    })),
+  };
+
   // Note: BreadcrumbList JSON-LD is emitted by the Breadcrumbs component.
   // No additional WebPage or FAQPage JSON-LD needed; the SEO audit expects
   // exactly one BreadcrumbList on non-homepage pages.
 
+  // Enhanced related links for better internal linking
   const relatedLinks = [
     { label: `Calendario ${year}`, href: `/calendario/${year}` },
     { label: `Todas las semanas de ${year}`, href: `/semanas/${year}` },
-    { label: "Calculadora de semanas", href: "/calculadora-semanas" },
-    { label: `Festivos ${year}`, href: `/festivos-${year}` },
+    { label: `Festivos ${year}`, href: `/festivos/${year}` },
+    { label: "Semanas pares e impares", href: "/semanas-pares-e-impares" },
+    { label: "Calculadora de días", href: "/calculadora-dias-entre-fechas" },
+    { label: "Días laborables 2027", href: "/dias-laborables-2027" },
   ];
 
   return (
     <>
+      {/* FAQPage structured data for SEO */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Breadcrumbs */}
         <Breadcrumbs
@@ -379,6 +431,223 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
           </section>
         )}
 
+        {/* Working Days Info */}
+        <section className="mb-10">
+          <h2 className="mb-4 text-xl font-semibold text-forest-dark">
+            Días laborables
+          </h2>
+          <div className="rounded-xl border border-border bg-card p-5">
+            <div className="flex items-center gap-4">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-olive/10">
+                <span className="text-2xl font-bold text-olive-dark">{workingDaysInfo.total}</span>
+              </div>
+              <div>
+                <p className="font-medium text-forest-dark">
+                  {workingDaysInfo.total === 5 ? "Semana laboral completa" : `${workingDaysInfo.total} días laborables`}
+                </p>
+                <p className="text-sm text-muted">{workingDaysInfo.details}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* What's Happening This Week - Unique content for SEO */}
+        {(weekFactsData.events.length > 0 || weekFactsData.activities || weekFactsData.observances) && (
+          <section className="mb-10">
+            <h2 className="mb-4 text-xl font-semibold text-forest-dark">
+              Qué ocurre en la semana {week}
+            </h2>
+            <div className="space-y-4">
+              {/* Season and Nature */}
+              <div className="rounded-xl border border-sage/30 bg-sage/5 p-5">
+                <div className="flex items-start gap-3">
+                  <span className="text-2xl">🌿</span>
+                  <div>
+                    <p className="font-medium text-forest-dark">{weekFactsData.season}</p>
+                    {weekFactsData.nature && (
+                      <p className="mt-1 text-sm text-muted">{weekFactsData.nature}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Events */}
+              {weekFactsData.events.length > 0 && (
+                <div className="rounded-xl border border-border bg-card p-5">
+                  <h3 className="mb-3 font-medium text-forest-dark">Eventos destacados</h3>
+                  <ul className="space-y-2">
+                    {weekFactsData.events.map((event, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-sm text-muted">
+                        <span className="mt-1 text-olive">•</span>
+                        <span>{event}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Activities */}
+              {weekFactsData.activities && (
+                <div className="rounded-xl border border-border bg-card p-5">
+                  <div className="flex items-start gap-3">
+                    <span className="text-xl">📅</span>
+                    <div>
+                      <p className="font-medium text-forest-dark">Actividades típicas</p>
+                      <p className="mt-1 text-sm text-muted">{weekFactsData.activities}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* International Observances */}
+              {weekFactsData.observances && weekFactsData.observances.length > 0 && (
+                <div className="rounded-xl border border-blue-200 bg-blue-50 p-5">
+                  <h3 className="mb-2 font-medium text-forest-dark">Días internacionales</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {weekFactsData.observances.map((obs, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800"
+                      >
+                        {obs}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* Detailed Time of Year Description */}
+        <section className="mb-10">
+          <h2 className="mb-4 text-xl font-semibold text-forest-dark">
+            La semana {week} en el calendario
+          </h2>
+          <div className="prose prose-stone max-w-none rounded-xl border border-border bg-card p-6">
+            <p className="text-muted leading-relaxed">{uniqueContent.timeOfYear}</p>
+
+            {/* Spanish Proverb */}
+            {uniqueContent.proverb && (
+              <blockquote className="mt-4 border-l-4 border-olive/50 bg-cream/50 p-4 italic">
+                <p className="text-forest-dark">&ldquo;{uniqueContent.proverb.text}&rdquo;</p>
+                <footer className="mt-2 text-sm text-muted not-italic">
+                  — {uniqueContent.proverb.meaning}
+                </footer>
+              </blockquote>
+            )}
+          </div>
+        </section>
+
+        {/* Historical Events */}
+        {uniqueContent.historicalEvents.length > 0 && (
+          <section className="mb-10">
+            <h2 className="mb-4 text-xl font-semibold text-forest-dark">
+              Efemérides de la semana {week}
+            </h2>
+            <div className="rounded-xl border border-border bg-card p-5">
+              <p className="mb-4 text-sm text-muted">
+                Eventos históricos que ocurrieron durante esta semana del año:
+              </p>
+              <ul className="space-y-3">
+                {uniqueContent.historicalEvents.map((event, idx) => (
+                  <li key={idx} className="flex items-start gap-3">
+                    <span className="inline-flex h-8 min-w-[4rem] items-center justify-center rounded-full bg-olive/10 px-2 text-xs font-bold text-olive-dark">
+                      {event.year}
+                    </span>
+                    <span className="text-sm text-muted">{event.event}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {/* Fun Facts */}
+        {uniqueContent.funFacts.length > 0 && (
+          <section className="mb-10">
+            <h2 className="mb-4 text-xl font-semibold text-forest-dark">
+              Curiosidades de la semana {week}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {uniqueContent.funFacts.map((fact, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start gap-3 rounded-xl border border-border bg-card p-4"
+                >
+                  <span className="text-lg">💡</span>
+                  <p className="text-sm text-muted">{fact}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Weather, Daylight and Zodiac */}
+        <section className="mb-10">
+          <h2 className="mb-4 text-xl font-semibold text-forest-dark">
+            Condiciones de la semana {week}
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Weather */}
+            <div className="rounded-xl border border-border bg-card p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-xl">🌤️</span>
+                <h3 className="font-medium text-forest-dark">Clima típico</h3>
+              </div>
+              <p className="text-sm text-muted">{uniqueContent.weather}</p>
+            </div>
+
+            {/* Daylight */}
+            <div className="rounded-xl border border-border bg-card p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-xl">☀️</span>
+                <h3 className="font-medium text-forest-dark">Horas de luz</h3>
+              </div>
+              <p className="text-2xl font-bold text-olive-dark">{uniqueContent.daylightHours}</p>
+              <p className="text-xs text-muted mt-1">Aproximado para Madrid</p>
+            </div>
+
+            {/* Zodiac */}
+            <div className="rounded-xl border border-border bg-card p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-xl">✨</span>
+                <h3 className="font-medium text-forest-dark">Signos del zodiaco</h3>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {uniqueContent.zodiac.map((sign, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-3 py-1 text-sm text-purple-800"
+                  >
+                    <span>{sign.symbol}</span>
+                    <span>{sign.name}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Recommendations */}
+        {uniqueContent.recommendations.length > 0 && (
+          <section className="mb-10">
+            <h2 className="mb-4 text-xl font-semibold text-forest-dark">
+              Qué hacer en la semana {week}
+            </h2>
+            <div className="rounded-xl border border-olive/20 bg-olive/5 p-5">
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {uniqueContent.recommendations.map((rec, idx) => (
+                  <li key={idx} className="flex items-center gap-2 text-sm text-muted">
+                    <span className="text-olive">✓</span>
+                    <span>{rec}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
         {/* Week Navigation */}
         <section className="mb-10">
           <h2 className="mb-4 text-xl font-semibold text-forest-dark">
@@ -397,6 +666,26 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
             >
               Semana {nextWeek} de {nextYear} →
             </Link>
+          </div>
+
+          {/* Same week in other years for better internal linking */}
+          <div className="mt-6">
+            <h3 className="mb-3 text-sm font-medium text-muted">
+              Semana {week} en otros años
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {[year - 2, year - 1, year + 1, year + 2]
+                .filter((y) => y >= MIN_YEAR && y <= MAX_YEAR && y !== year)
+                .map((y) => (
+                  <Link
+                    key={y}
+                    href={`/semana/${week}/${y}`}
+                    className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-muted transition hover:bg-cream hover:text-forest-dark"
+                  >
+                    {y}
+                  </Link>
+                ))}
+            </div>
           </div>
         </section>
 
