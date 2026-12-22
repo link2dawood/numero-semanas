@@ -16,6 +16,7 @@ import {
   getAvailableMunicipalities,
   getMunicipalCoverageStats,
   CANARY_ISLANDS,
+  type TerritorySlug,
 } from "./holidays";
 
 describe("Easter calculations", () => {
@@ -149,7 +150,7 @@ describe("Jueves Santo by territory and year", () => {
     );
   });
 
-  // 2027: Only Cataluña excluded
+  // 2027: Cataluña and Comunitat Valenciana excluded
   it("excludes Jueves Santo for Cataluña in 2027", () => {
     const holidays = holidaysForYearAndTerritory(2027, "cataluna");
     expect(holidays).not.toContainEqual(
@@ -234,7 +235,7 @@ describe("Islamic holidays (Eid al-Adha and Eid al-Fitr)", () => {
     );
   });
 
-  // 2027: Eid al-Fitr only in Melilla, not in Ceuta
+  // BOE lists Eid al-Fitr in Melilla; Ceuta designates it locally.
   it("includes Eid al-Fitr for Melilla in 2027 (10 March)", () => {
     const holidays = holidaysForYearAndTerritory(2027, "melilla");
     expect(holidays).toContainEqual(
@@ -245,12 +246,9 @@ describe("Islamic holidays (Eid al-Adha and Eid al-Fitr)", () => {
     );
   });
 
-  it("does NOT include Eid al-Fitr for Ceuta in 2027", () => {
-    const holidays = holidaysForYearAndTerritory(2027, "ceuta");
-    expect(holidays).not.toContainEqual(
-      expect.objectContaining({
-        name: "Fiesta del Eid al-Fitr",
-      }),
+  it("includes Eid al-Fitr as a local holiday in Ceuta in 2027", () => {
+    expect(holidaysForYearAndTerritory(2027, "ceuta")).toContainEqual(
+      expect.objectContaining({ date: "2027-03-10", scope: "local", type: "day_off" }),
     );
   });
 
@@ -416,35 +414,13 @@ describe("Sunday substitutions", () => {
       expect(count).toBe(6);
     });
 
-    it("excludes Aug 16 substitute for Navarra (uses Oct 11 instead)", () => {
-      const holidays = holidaysForYearAndTerritory(2027, "navarra");
-      const hasAug16 = holidays.some(
-        h => h.date === "2027-08-16" && h.type === "day_off"
-      );
-      expect(hasAug16).toBe(false);
-      // Navarra substitutes to Oct 11
-      expect(holidays).toContainEqual(
-        expect.objectContaining({
-          date: "2027-10-11",
-          name: "Sustitución del 15 de agosto",
-        }),
-      );
+    it("excludes August 16 and October 11 in Navarra and Comunitat Valenciana", () => {
+      for (const territory of ["navarra", "comunitat-valenciana"] as const) {
+        const holidays = holidaysForYearAndTerritory(2027, territory).filter(h => h.type === "day_off");
+        expect(holidays.some(h => h.date === "2027-08-16" || h.date === "2027-10-11")).toBe(false);
+      }
     });
 
-    it("excludes Aug 16 substitute for Comunitat Valenciana (uses Oct 11 instead)", () => {
-      const holidays = holidaysForYearAndTerritory(2027, "comunitat-valenciana");
-      const hasAug16 = holidays.some(
-        h => h.date === "2027-08-16" && h.type === "day_off"
-      );
-      expect(hasAug16).toBe(false);
-      // C. Valenciana substitutes to Oct 11
-      expect(holidays).toContainEqual(
-        expect.objectContaining({
-          date: "2027-10-11",
-          name: "Sustitución del 15 de agosto",
-        }),
-      );
-    });
   });
 
   it("handles Asunción de la Virgen (Aug 15) on Sunday in 2027", () => {
@@ -458,13 +434,9 @@ describe("Sunday substitutions", () => {
       }),
     );
 
-    // Navarra substitutes to Oct 11
-    const navarraHolidays = holidaysForYearAndTerritory(2027, "navarra");
-    expect(navarraHolidays).toContainEqual(
-      expect.objectContaining({
-        date: "2027-10-11",
-        name: "Sustitución del 15 de agosto",
-      }),
+    // The BOE places the October 11 substitute in Extremadura.
+    expect(holidaysForYearAndTerritory(2027, "extremadura")).toContainEqual(
+      expect.objectContaining({ date: "2027-10-11", type: "day_off" }),
     );
   });
 
@@ -656,6 +628,7 @@ describe("Canary Islands island-specific holidays verification", () => {
     expect(canariasHolidays).toContainEqual(
       expect.objectContaining({
         date: "2027-05-30",
+        type: "observance",
         name: "Día de Canarias",
       }),
     );
@@ -688,6 +661,7 @@ describe("Sample territory holidays (Madrid, Cataluña, Tenerife)", () => {
     expect(holidays).toContainEqual(
       expect.objectContaining({
         date: "2027-05-02",
+        type: "observance",
         name: "Fiesta de la Comunidad de Madrid",
       }),
     );
@@ -719,6 +693,7 @@ describe("Sample territory holidays (Madrid, Cataluña, Tenerife)", () => {
     expect(holidays).toContainEqual(
       expect.objectContaining({
         date: "2027-12-26",
+        type: "observance",
         name: "Sant Esteve",
       }),
     );
@@ -765,5 +740,47 @@ describe("Municipal holidays", () => {
     expect(stats.byYear[2026].verified).toBeGreaterThan(0);
     expect(stats.byProvince["28"]).toBeDefined();
     expect(stats.byProvince["28"].name).toBe("Madrid");
+  });
+});
+
+// Source: BOE-A-2026-21254, official annex (national and autonomous dates only).
+const boe2027: Record<string, string> = {
+  "andalucia": "01-01 01-06 03-01 03-25 03-26 05-01 08-16 10-12 11-01 12-06 12-08 12-25",
+  "aragon": "01-01 01-06 03-25 03-26 04-23 05-01 08-16 10-12 11-01 12-06 12-08 12-25",
+  "asturias": "01-01 01-06 03-25 03-26 05-01 08-16 09-08 10-12 11-01 12-06 12-08 12-25",
+  "illes-balears": "01-01 01-06 03-01 03-25 03-26 03-29 05-01 10-12 11-01 12-06 12-08 12-25",
+  "canarias": "01-01 01-06 03-25 03-26 05-01 08-16 10-12 11-01 12-06 12-08 12-25",
+  "cantabria": "01-01 01-06 03-25 03-26 05-01 07-28 09-15 10-12 11-01 12-06 12-08 12-25",
+  "castilla-la-mancha": "01-01 01-06 03-25 03-26 05-01 05-27 05-31 10-12 11-01 12-06 12-08 12-25",
+  "castilla-y-leon": "01-01 01-06 03-25 03-26 04-23 05-01 08-16 10-12 11-01 12-06 12-08 12-25",
+  "cataluna": "01-01 01-06 03-26 03-29 05-01 06-24 09-11 10-12 11-01 12-06 12-08 12-25",
+  "extremadura": "01-01 01-06 03-25 03-26 05-01 09-08 10-11 10-12 11-01 12-06 12-08 12-25",
+  "galicia": "01-01 01-06 03-19 03-25 03-26 05-01 05-17 10-12 11-01 12-06 12-08 12-25",
+  "comunidad-de-madrid": "01-01 01-06 03-19 03-25 03-26 05-01 08-16 10-12 11-01 12-06 12-08 12-25",
+  "region-de-murcia": "01-01 01-06 03-19 03-25 03-26 05-01 06-09 10-12 11-01 12-06 12-08 12-25",
+  "navarra": "01-01 01-06 03-19 03-25 03-26 03-29 05-01 10-12 11-01 12-06 12-08 12-25",
+  "pais-vasco": "01-01 01-06 03-25 03-26 03-29 05-01 10-07 10-12 11-01 12-06 12-08 12-25",
+  "la-rioja": "01-01 01-06 03-25 03-26 03-29 05-01 06-09 10-12 11-01 12-06 12-08 12-25",
+  "comunitat-valenciana": "01-01 01-06 03-19 03-26 03-29 05-01 10-09 10-12 11-01 12-06 12-08 12-25",
+  "ceuta": "01-01 01-06 03-25 03-26 05-01 05-17 08-05 10-12 11-01 12-06 12-08 12-25",
+  "melilla": "01-01 01-06 03-10 03-25 03-26 05-01 05-17 10-12 11-01 12-06 12-08 12-25",
+};
+
+describe("2027 official BOE dates by territory", () => {
+  it.each(Object.entries(boe2027))("matches every published day off in %s", (territory, dates) => {
+    const actual = holidaysForYearAndTerritory(2027, territory as TerritorySlug)
+      .filter(h => h.type === "day_off" && h.scope !== "local")
+      .map(h => h.date);
+    expect(actual).toEqual(dates.split(" ").map(date => `2027-${date}`));
+  });
+  it.each([
+    ["navarra", ["2027-12-03"]],
+    ["ceuta", ["2027-03-10", "2027-09-02"]],
+    ["melilla", ["2027-09-08", "2027-09-17"]],
+  ] as const)("preserves separately published local holidays in %s", (territory, dates) => {
+    const local = holidaysForYearAndTerritory(2027, territory)
+      .filter(h => h.scope === "local" && h.type === "day_off");
+    expect(local.map(h => h.date)).toEqual(dates);
+    expect(local.every(h => h.source && h.verified === "verified")).toBe(true);
   });
 });

@@ -869,7 +869,7 @@ const HOLIDAY_DATA_2027: RegionalHolidayData = {
   source: "BOE-A-2026-21254",
   verified: "verified",
   national: {
-    juevessanto: allExcept("cataluna"),
+    juevessanto: allExcept("cataluna", "comunitat-valenciana"),
     // Aug 15 (Sunday) → Aug 16 for some territories
     mondaySubstitutions: {
       "2027-08-16": ["andalucia", "aragon", "asturias", "canarias", "castilla-y-leon", "comunidad-de-madrid"],
@@ -885,9 +885,9 @@ const HOLIDAY_DATA_2027: RegionalHolidayData = {
     "illes-balears": [
       { date: "2027-03-01", name: "Día de les Illes Balears" },
       { date: "2027-03-29", name: "Lunes de Pascua" },
-      { date: "2027-12-26", name: "San Esteban" },
+      { date: "2027-12-26", name: "San Esteban", observanceDate: "2027-12-26" },
     ],
-    "canarias": [{ date: "2027-05-30", name: "Día de Canarias" }],
+    "canarias": [{ date: "2027-05-30", name: "Día de Canarias", observanceDate: "2027-05-30" }],
     "cantabria": [
       { date: "2027-07-28", name: "Día de las Instituciones de Cantabria" },
       { date: "2027-09-15", name: "La Bien Aparecida" },
@@ -901,38 +901,49 @@ const HOLIDAY_DATA_2027: RegionalHolidayData = {
       { date: "2027-03-29", name: "Lunes de Pascua" },
       { date: "2027-06-24", name: "San Juan" },
       { date: "2027-09-11", name: "Fiesta Nacional de Cataluña" },
-      { date: "2027-12-26", name: "Sant Esteve" },
+      { date: "2027-12-26", name: "Sant Esteve", observanceDate: "2027-12-26" },
     ],
     "comunitat-valenciana": [
       { date: "2027-03-19", name: "San José" },
+      { date: "2027-03-29", name: "Lunes de Pascua" },
       { date: "2027-10-09", name: "Día de la Comunitat Valenciana" },
+    ],
+    "extremadura": [
+      { date: "2027-09-08", name: "Día de Extremadura" },
       { date: "2027-10-11", name: "Sustitución del 15 de agosto" },
     ],
-    "extremadura": [{ date: "2027-09-08", name: "Día de Extremadura" }],
     "galicia": [
+      { date: "2027-03-19", name: "San José" },
       { date: "2027-05-17", name: "Día de las Letras Gallegas" },
-      { date: "2027-07-25", name: "Santiago Apóstol" },
+      { date: "2027-07-25", name: "Santiago Apóstol", observanceDate: "2027-07-25" },
     ],
-    "comunidad-de-madrid": [{ date: "2027-05-02", name: "Fiesta de la Comunidad de Madrid" }],
-    "region-de-murcia": [{ date: "2027-06-09", name: "Día de la Región de Murcia" }],
+    "comunidad-de-madrid": [
+      { date: "2027-03-19", name: "San José" },
+      { date: "2027-05-02", name: "Fiesta de la Comunidad de Madrid", observanceDate: "2027-05-02" },
+    ],
+    "region-de-murcia": [
+      { date: "2027-03-19", name: "San José" },
+      { date: "2027-06-09", name: "Día de la Región de Murcia" },
+    ],
     "navarra": [
       { date: "2027-03-19", name: "San José" },
-      { date: "2027-10-11", name: "Sustitución del 15 de agosto" },
-      { date: "2027-12-03", name: "San Francisco Javier" },
+      { date: "2027-03-29", name: "Lunes de Pascua" },
     ],
     "pais-vasco": [
-      { date: "2027-03-19", name: "San José" },
+      { date: "2027-03-29", name: "Lunes de Pascua" },
       { date: "2027-10-07", name: "Aniversario 1er Gobierno Euskadi" },
     ],
-    "la-rioja": [{ date: "2027-06-09", name: "Día de La Rioja" }],
+    "la-rioja": [
+      { date: "2027-03-29", name: "Lunes de Pascua" },
+      { date: "2027-06-09", name: "Día de La Rioja" },
+    ],
     "ceuta": [
       { date: "2027-08-05", name: "Nuestra Señora de África" },
-      { date: "2027-09-02", name: "Día de Ceuta" },
     ],
-    "melilla": [{ date: "2027-09-17", name: "Día de Melilla" }],
+    "melilla": [],
   },
   islamic: {
-    // 2027: Eid al-Fitr only in Melilla (10 March), Eid al-Adha in both cities
+    // BOE: Eid al-Fitr in Melilla; Ceuta publishes it separately as a local holiday.
     ceuta: [
       { date: "2027-05-17", name: "Fiesta del Eid al-Adha" },
     ],
@@ -951,7 +962,22 @@ const HOLIDAY_DATA_2027: RegionalHolidayData = {
     "lanzarote": { date: "2027-09-15", name: "Nuestra Señora de los Volcanes" },
     "tenerife": { date: "2027-02-02", name: "Virgen de la Candelaria" },
   },
-  canaryIslandsSource: "Decreto 73/2026, BOC 2026/202", // https://www.gobiernodecanarias.org/boc/archivo/2026/202/
+  canaryIslandsSource: "Decreto 115/2026, BOC 2026/133", // https://www.gobiernodecanarias.org/boc/archivo/2026/133/pda/2334.html
+};
+
+// Local holidays common to an entire territory, published separately from the BOE annex.
+const TERRITORY_LOCAL_HOLIDAYS_2027: Partial<Record<TerritorySlug, Holiday[]>> = {
+  navarra: [
+    { date: "2027-12-03", name: "San Francisco Javier", scope: "local", type: "day_off", verified: "verified", source: "BON 103, 28/05/2026, Resolución 232/2026" },
+  ],
+  ceuta: [
+    { date: "2027-03-10", name: "Fiesta de Culminación de Ramadán (Eid al-Fitr)", scope: "local", type: "day_off", verified: "verified", source: "BOCCE 6666, 03/11/2026, Resolución de 28/10/2026" },
+    { date: "2027-09-02", name: "Día de Ceuta", scope: "local", type: "day_off", verified: "verified", source: "BOCCE 6666, 03/11/2026, Resolución de 28/10/2026" },
+  ],
+  melilla: [
+    { date: "2027-09-08", name: "Nuestra Señora de la Victoria", scope: "local", type: "day_off", verified: "verified", source: "Calendario laboral 2027, Ciudad Autónoma de Melilla, acuerdo de septiembre de 2026" },
+    { date: "2027-09-17", name: "Día de Melilla", scope: "local", type: "day_off", verified: "verified", source: "Calendario laboral 2027, Ciudad Autónoma de Melilla, acuerdo de septiembre de 2026" },
+  ],
 };
 
 // ============================================================================
@@ -1242,6 +1268,10 @@ export function holidaysForYearAndTerritory(
     }
   }
 
+  if (year === 2027 && territory) {
+    holidays.push(...(TERRITORY_LOCAL_HOLIDAYS_2027[territory] ?? []));
+  }
+
   return holidays.sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -1357,7 +1387,10 @@ export function getWorkdayCount(
   } else if (municipalityCode && !hasMunicipalHolidays) {
     note = "Festivos locales pendientes de verificación";
   } else if (!municipalityCode) {
-    note = "Sin incluir los 2 festivos locales del municipio";
+    const includedLocal = holidays.filter(h => h.scope === "local" && h.type === "day_off").length;
+    if (includedLocal < 2) {
+      note = includedLocal === 1 ? "Sin incluir el festivo local específico del municipio" : "Sin incluir los 2 festivos locales del municipio";
+    }
   }
 
   return { total: workdays, provisional, note };

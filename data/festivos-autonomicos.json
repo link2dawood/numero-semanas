@@ -1,6 +1,6 @@
 {
-  "source": "Calendarios laborales publicados en el BOE. 2026: BOE-A-2025-21667; 2027: BOE-A-2026-21254",
-  "lastUpdated": "2026-11-24",
+  "source": "Calendarios laborales publicados en el BOE. 2026: BOE-A-2025-21667; 2027: BOE-A-2026-21254; fiestas locales comunes: BON, BOCCE y Ciudad Autónoma de Melilla",
+  "lastUpdated": "2026-12-22",
   "communities": [
     {
       "name": "Andalucía",
@@ -10,8 +10,8 @@
           { "date": "2026-02-28", "name": "Día de Andalucía" }
         ],
         "2027": [
-          { "date": "2027-02-28", "name": "Día de Andalucía", "type": "observance", "note": "Cae en domingo" },
-          { "date": "2027-03-01", "name": "Lunes siguiente al Día de Andalucía", "type": "day_off" }
+          {"date": "2027-02-28", "name": "Día de Andalucía", "type": "observance"},
+          {"date": "2027-03-01", "name": "Lunes siguiente al Día de Andalucía", "type": "day_off"}
         ]
       }
     },
@@ -23,7 +23,7 @@
           { "date": "2026-04-23", "name": "San Jorge / Día de Aragón" }
         ],
         "2027": [
-          { "date": "2027-04-23", "name": "San Jorge / Día de Aragón" }
+          {"date": "2027-04-23", "name": "San Jorge / Día de Aragón", "type": "day_off"}
         ]
       }
     },
@@ -35,7 +35,7 @@
           { "date": "2026-09-08", "name": "Día de Asturias" }
         ],
         "2027": [
-          { "date": "2027-09-08", "name": "Día de Asturias" }
+          {"date": "2027-09-08", "name": "Día de Asturias", "type": "day_off"}
         ]
       }
     },
@@ -50,9 +50,9 @@
           { "date": "2026-12-26", "name": "San Esteban" }
         ],
         "2027": [
-          { "date": "2027-03-01", "name": "Día de les Illes Balears" },
-          { "date": "2027-03-29", "name": "Lunes de Pascua" },
-          { "date": "2027-12-26", "name": "San Esteban" }
+          {"date": "2027-03-01", "name": "Día de les Illes Balears", "type": "day_off"},
+          {"date": "2027-03-29", "name": "Lunes de Pascua", "type": "day_off"},
+          {"date": "2027-12-26", "name": "San Esteban", "type": "observance"}
         ]
       }
     },
@@ -64,7 +64,7 @@
           { "date": "2026-05-30", "name": "Día de Canarias" }
         ],
         "2027": [
-          { "date": "2027-05-30", "name": "Día de Canarias" }
+          {"date": "2027-05-30", "name": "Día de Canarias", "type": "observance"}
         ]
       },
       "islands": {
@@ -96,8 +96,8 @@
           { "date": "2026-07-28", "name": "Día de las Instituciones de Cantabria" }
         ],
         "2027": [
-          { "date": "2027-07-28", "name": "Día de las Instituciones de Cantabria" },
-          { "date": "2027-09-15", "name": "La Bien Aparecida" }
+          {"date": "2027-07-28", "name": "Día de las Instituciones de Cantabria", "type": "day_off"},
+          {"date": "2027-09-15", "name": "La Bien Aparecida", "type": "day_off"}
         ]
       }
     },
@@ -110,8 +110,8 @@
           { "date": "2026-06-04", "name": "Corpus Christi" }
         ],
         "2027": [
-          { "date": "2027-05-27", "name": "Corpus Christi" },
-          { "date": "2027-05-31", "name": "Día de Castilla-La Mancha" }
+          {"date": "2027-05-27", "name": "Corpus Christi", "type": "day_off"},
+          {"date": "2027-05-31", "name": "Día de Castilla-La Mancha", "type": "day_off"}
         ]
       }
     },
@@ -123,7 +123,7 @@
           { "date": "2026-04-23", "name": "Fiesta de Castilla y León" }
         ],
         "2027": [
-          { "date": "2027-04-23", "name": "Fiesta de Castilla y León" }
+          {"date": "2027-04-23", "name": "Fiesta de Castilla y León", "type": "day_off"}
         ]
       }
     },
@@ -138,10 +138,10 @@
           { "date": "2026-12-26", "name": "Sant Esteve" }
         ],
         "2027": [
-          { "date": "2027-03-29", "name": "Lunes de Pascua" },
-          { "date": "2027-06-24", "name": "San Juan" },
-          { "date": "2027-09-11", "name": "Fiesta Nacional de Cataluña" },
-          { "date": "2027-12-26", "name": "Sant Esteve" }
+          {"date": "2027-03-29", "name": "Lunes de Pascua", "type": "day_off"},
+          {"date": "2027-06-24", "name": "San Juan", "type": "day_off"},
+          {"date": "2027-09-11", "name": "Fiesta Nacional de Cataluña", "type": "day_off"},
+          {"date": "2027-12-26", "name": "Sant Esteve", "type": "observance"}
         ]
       },
       "note": "Cataluña no observa Jueves Santo como festivo"
@@ -155,9 +155,9 @@
           { "date": "2026-10-09", "name": "Día de la Comunitat Valenciana" }
         ],
         "2027": [
-          { "date": "2027-03-19", "name": "San José" },
-          { "date": "2027-10-09", "name": "Día de la Comunitat Valenciana" },
-          { "date": "2027-10-11", "name": "Sustitución del 15 de agosto" }
+          {"date": "2027-03-19", "name": "San José", "type": "day_off"},
+          {"date": "2027-03-29", "name": "Lunes de Pascua", "type": "day_off"},
+          {"date": "2027-10-09", "name": "Día de la Comunitat Valenciana", "type": "day_off"}
         ]
       }
     },
@@ -169,7 +169,8 @@
           { "date": "2026-09-08", "name": "Día de Extremadura" }
         ],
         "2027": [
-          { "date": "2027-09-08", "name": "Día de Extremadura" }
+          {"date": "2027-09-08", "name": "Día de Extremadura", "type": "day_off"},
+          {"date": "2027-10-11", "name": "Sustitución del 15 de agosto", "type": "day_off"}
         ]
       }
     },
@@ -182,8 +183,9 @@
           { "date": "2026-07-25", "name": "Santiago Apóstol / Día Nacional de Galicia" }
         ],
         "2027": [
-          { "date": "2027-05-17", "name": "Día de las Letras Gallegas" },
-          { "date": "2027-07-25", "name": "Santiago Apóstol / Día Nacional de Galicia" }
+          {"date": "2027-03-19", "name": "San José", "type": "day_off"},
+          {"date": "2027-05-17", "name": "Día de las Letras Gallegas", "type": "day_off"},
+          {"date": "2027-07-25", "name": "Santiago Apóstol", "type": "observance"}
         ]
       }
     },
@@ -195,7 +197,8 @@
           { "date": "2026-05-02", "name": "Fiesta de la Comunidad de Madrid" }
         ],
         "2027": [
-          { "date": "2027-05-02", "name": "Fiesta de la Comunidad de Madrid" }
+          {"date": "2027-03-19", "name": "San José", "type": "day_off"},
+          {"date": "2027-05-02", "name": "Fiesta de la Comunidad de Madrid", "type": "observance"}
         ]
       }
     },
@@ -207,7 +210,8 @@
           { "date": "2026-06-09", "name": "Día de la Región de Murcia" }
         ],
         "2027": [
-          { "date": "2027-06-09", "name": "Día de la Región de Murcia" }
+          {"date": "2027-03-19", "name": "San José", "type": "day_off"},
+          {"date": "2027-06-09", "name": "Día de la Región de Murcia", "type": "day_off"}
         ]
       }
     },
@@ -220,9 +224,9 @@
           { "date": "2026-12-03", "name": "San Francisco Javier" }
         ],
         "2027": [
-          { "date": "2027-03-19", "name": "San José" },
-          { "date": "2027-10-11", "name": "Sustitución del 15 de agosto", "note": "El 15 de agosto cae en domingo" },
-          { "date": "2027-12-03", "name": "San Francisco Javier" }
+          {"date": "2027-03-19", "name": "San José", "type": "day_off"},
+          {"date": "2027-03-29", "name": "Lunes de Pascua", "type": "day_off"},
+          {"date": "2027-12-03", "name": "San Francisco Javier", "type": "day_off", "scope": "local", "source": "BON 103, 28/05/2026, Resolución 232/2026"}
         ]
       }
     },
@@ -235,8 +239,8 @@
           { "date": "2026-10-25", "name": "Día del País Vasco / Euskadi Eguna" }
         ],
         "2027": [
-          { "date": "2027-03-19", "name": "San José" },
-          { "date": "2027-10-07", "name": "Aniversario 1er Gobierno Euskadi" }
+          {"date": "2027-03-29", "name": "Lunes de Pascua", "type": "day_off"},
+          {"date": "2027-10-07", "name": "Aniversario 1er Gobierno Euskadi", "type": "day_off"}
         ]
       }
     },
@@ -248,7 +252,8 @@
           { "date": "2026-06-09", "name": "Día de La Rioja" }
         ],
         "2027": [
-          { "date": "2027-06-09", "name": "Día de La Rioja" }
+          {"date": "2027-03-29", "name": "Lunes de Pascua", "type": "day_off"},
+          {"date": "2027-06-09", "name": "Día de La Rioja", "type": "day_off"}
         ]
       }
     },
@@ -262,10 +267,10 @@
           { "date": "2026-09-02", "name": "Día de Ceuta" }
         ],
         "2027": [
-          { "date": "2027-03-10", "name": "Fiesta del Eid al-Fitr" },
-          { "date": "2027-05-17", "name": "Fiesta del Eid al-Adha" },
-          { "date": "2027-08-05", "name": "Nuestra Señora de África" },
-          { "date": "2027-09-02", "name": "Día de Ceuta" }
+          {"date": "2027-03-10", "name": "Fiesta de Culminación de Ramadán (Eid al-Fitr)", "type": "day_off", "scope": "local", "source": "BOCCE 6666, 03/11/2026, Resolución de 28/10/2026"},
+          {"date": "2027-05-17", "name": "Fiesta del Eid al-Adha", "type": "day_off"},
+          {"date": "2027-08-05", "name": "Nuestra Señora de África", "type": "day_off"},
+          {"date": "2027-09-02", "name": "Día de Ceuta", "type": "day_off", "scope": "local", "source": "BOCCE 6666, 03/11/2026, Resolución de 28/10/2026"}
         ]
       },
       "note": "Ceuta no observa Jueves Santo como festivo"
@@ -280,9 +285,10 @@
           { "date": "2026-09-17", "name": "Día de Melilla" }
         ],
         "2027": [
-          { "date": "2027-03-10", "name": "Fiesta del Eid al-Fitr" },
-          { "date": "2027-05-17", "name": "Fiesta del Eid al-Adha" },
-          { "date": "2027-09-17", "name": "Día de Melilla" }
+          {"date": "2027-03-10", "name": "Fiesta del Eid al-Fitr", "type": "day_off"},
+          {"date": "2027-05-17", "name": "Fiesta del Eid al-Adha", "type": "day_off"},
+          {"date": "2027-09-08", "name": "Nuestra Señora de la Victoria", "type": "day_off", "scope": "local", "source": "Calendario laboral 2027, Ciudad Autónoma de Melilla, acuerdo de septiembre de 2026"},
+          {"date": "2027-09-17", "name": "Día de Melilla", "type": "day_off", "scope": "local", "source": "Calendario laboral 2027, Ciudad Autónoma de Melilla, acuerdo de septiembre de 2026"}
         ]
       }
     }

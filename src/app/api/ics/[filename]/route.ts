@@ -130,6 +130,8 @@ export async function GET(request: Request, { params }: RouteContext) {
       } else if (scope === "regional") {
         // Mark regional holidays in calendar
         displayName = `${name} (Autonómico)`;
+      } else if (scope === "local") {
+        displayName = `${name} (Local)`;
       }
       return [
         "BEGIN:VEVENT",

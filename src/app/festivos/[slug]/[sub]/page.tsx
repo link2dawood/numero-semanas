@@ -172,13 +172,15 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
 
   const national = holidays.filter((h) => h.scope === "national");
   const regional = holidays.filter((h) => h.scope === "regional");
+  const local = holidays.filter((h) => h.scope === "local");
+  const localSources = [...new Set(local.map(h => h.source).filter(Boolean))];
   const verified = hasVerifiedData(year);
   const source = getSource(year);
 
   const faqs = [
     {
       question: `¿Cuántos festivos hay en ${name} en ${year}?`,
-      answer: `En ${name} hay <strong>${holidays.length} días festivos</strong> en ${year}: ${national.length} nacionales y ${regional.length} autonómicos. Además, cada municipio tiene 2 festivos locales.`,
+      answer: `En ${name} hay <strong>${holidays.length} días festivos</strong> en ${year}: ${national.length} nacionales y ${regional.length} autonómicos${local.length ? `, más ${local.length} locales comunes` : ""}. Consulta los festivos locales restantes de tu municipio.`,
     },
     {
       question: `¿Los festivos de ${name} se aplican en toda la comunidad?`,
@@ -187,7 +189,7 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
     {
       question: "¿Dónde puedo ver los festivos locales de mi municipio?",
       answer:
-        "Los festivos locales se publican en el boletín oficial de cada provincia y en la web de tu ayuntamiento. NumeroSemanas muestra los festivos nacionales y autonómicos.",
+        "Los festivos locales se publican en el boletín oficial de cada provincia y en la web de tu ayuntamiento. NumeroSemanas muestra los festivos nacionales y autonómicos, además de los festivos locales comunes cuando constan en fuentes verificadas.",
     },
   ];
 
@@ -236,7 +238,7 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
             Festivos {year} en {name}
           </h1>
           <p className="mt-3 text-lg text-muted">
-            Calendario completo con festivos nacionales y autonómicos.{" "}
+            Calendario con festivos nacionales y autonómicos{local.length ? ", incluidos los festivos locales comunes verificados" : ""}.{" "}
             <strong>{holidays.length} días</strong> festivos en total.
           </p>
         </header>
@@ -261,6 +263,7 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
                   const date = new Date(holiday.date + "T00:00:00");
                   const isSunday = date.getDay() === 0;
                   const isRegional = holiday.scope === "regional";
+                  const isLocal = holiday.scope === "local";
                   return (
                     <tr
                       key={holiday.date + holiday.name}
@@ -281,17 +284,17 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
                       <td className="px-4 py-3">
                         {holiday.name}
                         <span className="ml-2 inline sm:hidden">
-                          {isRegional && (
+                          {(isRegional || isLocal) && (
                             <span className="rounded bg-olive/10 px-1.5 py-0.5 text-xs text-olive-dark">
-                              Autonómico
+                              {isLocal ? "Local" : "Autonómico"}
                             </span>
                           )}
                         </span>
                       </td>
                       <td className="hidden px-4 py-3 sm:table-cell">
-                        {isRegional ? (
+                        {isRegional || isLocal ? (
                           <span className="rounded-full bg-olive/10 px-2 py-1 text-xs font-medium text-olive-dark">
-                            Autonómico
+                            {isLocal ? "Local" : "Autonómico"}
                           </span>
                         ) : (
                           <span className="rounded-full bg-stone-100 px-2 py-1 text-xs font-medium text-stone-600">
@@ -377,8 +380,9 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
             </p>
             <p>
               Los festivos autonómicos de {name} se publican en su boletín
-              oficial autonómico. Los festivos locales varían por municipio.
+              oficial autonómico. Los festivos locales pueden variar por municipio.
             </p>
+            {localSources.length > 0 && <p>Fuentes de festivos locales comunes: {localSources.join("; ")}.</p>}
           </div>
         </section>
 
