@@ -42,18 +42,23 @@ type WeekData = {
 };
 
 // --- Constants ---
-const MIN_YEAR = 2020;
-const MAX_YEAR = 2035;
+const MIN_YEAR = 2020; // Minimum year the page can render (for direct URL access)
+const MAX_YEAR = 2035; // Maximum year the page can render
 const NOINDEX_BEFORE_YEAR = 2025; // Historical pages get noindex to reduce index bloat
+// Static generation range - aligned with sitemap.xml to avoid crawl waste
+const STATIC_FIRST_YEAR = 2025;
+const STATIC_LAST_YEAR = Math.min(new Date().getFullYear() + 2, 2035);
 const MONTHS_ES = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 ];
 
 // --- Static Generation ---
+// Only pre-render indexable years (aligned with sitemap.xml)
+// Historical years still work via dynamic rendering but aren't pre-built
 export function generateStaticParams() {
   const params: { n: string; year: string }[] = [];
-  for (let year = MIN_YEAR; year <= MAX_YEAR; year++) {
+  for (let year = STATIC_FIRST_YEAR; year <= STATIC_LAST_YEAR; year++) {
     const weeks = weeksInYear(year);
     for (let week = 1; week <= weeks; week++) {
       params.push({ n: String(week), year: String(year) });

@@ -18,9 +18,12 @@ import { capitalize, formatLong, weekdayName, isoWeek } from "@/lib/weeks";
 
 type SubPageProps = { params: Promise<{ slug: string; sub: string }> };
 
-const MIN_YEAR = 2020;
-const MAX_YEAR = 2028;
-const NOINDEX_BEFORE_YEAR = 2025;
+const MIN_YEAR = 2020; // Minimum year the page can render
+const MAX_YEAR = 2028; // Maximum year with verified holiday data
+const NOINDEX_BEFORE_YEAR = 2025; // Historical pages get noindex
+// Static generation range - aligned with sitemap.xml
+const STATIC_FIRST_YEAR = 2025;
+const STATIC_LAST_YEAR = 2028;
 const TERRITORY_SLUGS = new Set(TERRITORIES.map((t) => t.slug));
 const TERRITORY_MAP = new Map(TERRITORIES.map((t) => [t.slug, t.name]));
 
@@ -61,18 +64,20 @@ function findHoliday(holidays: Holiday[], slug: string): Holiday | null {
   ) ?? null;
 }
 
+// Only pre-render indexable years (aligned with sitemap.xml)
+// Historical years still work via dynamic rendering but aren't pre-built
 export function generateStaticParams() {
   const params: { slug: string; sub: string }[] = [];
 
-  // Community + Year combinations
+  // Community + Year combinations (indexable years only)
   for (const territory of TERRITORIES) {
-    for (let year = MIN_YEAR; year <= MAX_YEAR; year++) {
+    for (let year = STATIC_FIRST_YEAR; year <= STATIC_LAST_YEAR; year++) {
       params.push({ slug: territory.slug, sub: String(year) });
     }
   }
 
-  // Year + Holiday combinations
-  for (let year = MIN_YEAR; year <= MAX_YEAR; year++) {
+  // Year + Holiday combinations (indexable years only)
+  for (let year = STATIC_FIRST_YEAR; year <= STATIC_LAST_YEAR; year++) {
     for (const holidaySlug of Object.keys(HOLIDAY_SLUGS)) {
       params.push({ slug: String(year), sub: holidaySlug });
     }

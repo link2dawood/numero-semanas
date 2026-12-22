@@ -9,12 +9,19 @@ import { dateToIso } from "@/lib/weeks";
 type CalendarPageProps = { params: Promise<{ year: string }> };
 
 export const revalidate = 3600;
-export const dynamicParams = false;
+// Allow dynamic rendering of historical years (they're noindexed but still accessible)
+export const dynamicParams = true;
 
+// Static generation range - aligned with sitemap.xml (2025 to current+2)
+const STATIC_FIRST_YEAR = 2025;
+const STATIC_LAST_YEAR = Math.min(new Date().getFullYear() + 2, 2035);
+
+// Only pre-render indexable years; historical years render dynamically with noindex
 export function generateStaticParams() {
-  return Array.from({ length: 16 }, (_, index) => ({
-    year: String(2020 + index),
-  }));
+  return Array.from(
+    { length: STATIC_LAST_YEAR - STATIC_FIRST_YEAR + 1 },
+    (_, index) => ({ year: String(STATIC_FIRST_YEAR + index) })
+  );
 }
 
 export async function generateMetadata({

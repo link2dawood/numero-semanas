@@ -16,9 +16,12 @@ import { capitalize, formatLong, weekdayName } from "@/lib/weeks";
 
 type FestivosSlugPageProps = { params: Promise<{ slug: string }> };
 
-const MIN_YEAR = 2020;
-const MAX_YEAR = 2028;
-const NOINDEX_BEFORE_YEAR = 2025;
+const MIN_YEAR = 2020; // Minimum year the page can render
+const MAX_YEAR = 2028; // Maximum year with verified holiday data
+const NOINDEX_BEFORE_YEAR = 2025; // Historical pages get noindex
+// Static generation range - aligned with sitemap.xml
+const STATIC_FIRST_YEAR = 2025;
+const STATIC_LAST_YEAR = 2028;
 const TERRITORY_SLUGS = new Set(TERRITORIES.map((t) => t.slug));
 
 function isYear(slug: string): boolean {
@@ -30,13 +33,15 @@ function isCommunity(slug: string): boolean {
   return TERRITORY_SLUGS.has(slug as TerritorySlug);
 }
 
+// Only pre-render indexable years (aligned with sitemap.xml)
+// Historical years still work via dynamic rendering but aren't pre-built
 export function generateStaticParams() {
   const params: { slug: string }[] = [];
-  // Years
-  for (let year = MIN_YEAR; year <= MAX_YEAR; year++) {
+  // Years (indexable only)
+  for (let year = STATIC_FIRST_YEAR; year <= STATIC_LAST_YEAR; year++) {
     params.push({ slug: String(year) });
   }
-  // Communities
+  // Communities (always indexable)
   for (const territory of TERRITORIES) {
     params.push({ slug: territory.slug });
   }
