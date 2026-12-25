@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import AdSlot from "@/components/AdSlot";
+import DailyCalendarArtwork from "@/components/DailyCalendarArtwork";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqBlock from "@/components/FaqBlock";
 import PageHero from "@/components/PageHero";
@@ -78,6 +79,7 @@ export default function CalendarYearContent({
             empieza cada semana en lunes.
           </p>
         </section>
+        {year === Number(today.slice(0, 4)) && <DailyCalendarArtwork today={today} />}
         <CalendarYearView year={year} today={today} />
         <FaqBlock faqs={faqs} title={`Preguntas frecuentes sobre ${year}`} />
         <RelatedLinks

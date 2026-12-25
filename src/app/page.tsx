@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AdSlot from "@/components/AdSlot";
+import DailyCalendarArtwork from "@/components/DailyCalendarArtwork";
 import JsonLd from "@/components/JsonLd";
 import Apps from "@/components/sections/Apps";
 import BrowseYears from "@/components/sections/BrowseYears";
@@ -114,6 +115,7 @@ export default async function Home({ searchParams }: HomeProps) {
       <main className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:space-y-16 sm:px-6 lg:px-8">
         {/* Hero Week Section */}
         <WeekHero today={today} />
+        <DailyCalendarArtwork today={today} />
 
         {/* Banner 2027 & Planning Tools */}
         <Calendar2027 />
