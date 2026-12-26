@@ -102,6 +102,7 @@ export default function CalendarYearContent({
             ...(year >= 2027 && year <= 2035
               ? [{ label: `Fases lunares ${year}`, href: `/fases-lunares-${year}` }]
               : []),
+            { label: "Planificador de vacaciones", href: "/planificador-vacaciones" },
             { label: "Calendario imprimible y plantillas", href: "/calendario-imprimible" },
           ]}
         />
