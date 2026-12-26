@@ -38,8 +38,8 @@ export const navigationLinks: NavItem[] = [
   {
     label: "Días festivos",
     children: [
-      { label: "Festivos 2026", href: "/festivos-2026" },
-      { label: "Festivos 2027", href: "/festivos-2027" },
+      { label: "Festivos 2026", href: "/festivos/2026" },
+      { label: "Festivos 2027", href: "/festivos/2027" },
       { label: "Festivos por comunidad", href: "/festivos-por-comunidad" },
       { label: "Vacaciones escolares", href: "/vacaciones-escolares" },
     ],
@@ -134,7 +134,7 @@ export const calendarCards: (SiteLink & { description: string })[] = [
   {
     label: "Festivos 2027",
     description: "Nacionales y autonómicos",
-    href: "/festivos-2027",
+    href: "/festivos/2027",
   },
   {
     label: "Días laborables 2027",
@@ -173,7 +173,7 @@ export const toolGroups = [
     title: "Festivos y fechas",
     dot: "bg-olive",
     links: [
-      { label: "Festivos 2026", href: "/festivos-2026" },
+      { label: "Festivos 2026", href: "/festivos/2026" },
       { label: "Festivos por comunidad", href: "/festivos-por-comunidad" },
       { label: "Vacaciones escolares", href: "/vacaciones-escolares" },
       { label: "Santoral", href: "/santoral" },

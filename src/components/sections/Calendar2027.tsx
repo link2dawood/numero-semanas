@@ -26,7 +26,7 @@ const planningCards = [
       "Festivos nacionales inamovibles, transferibles y festividades autonómicas de las 17 comunidades al detalle.",
     footer: "Actualizado 2027",
     cta: "Ver festivos",
-    href: "/festivos-2027",
+    href: "/festivos/2027",
   },
   {
     icon: "briefcase",

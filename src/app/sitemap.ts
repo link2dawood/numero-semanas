@@ -2,6 +2,7 @@ import { MOON_YEARS } from "@/lib/fases-lunares";
 import type { MetadataRoute } from "next";
 import { indexableFooterPageSlugs } from "@/lib/footer-pages";
 import { TERRITORIES } from "@/lib/holidays";
+import { consolidatedRedirects } from "@/lib/redirects";
 import { SITE_URL } from "@/lib/site";
 import { sunCities } from "@/lib/sun";
 import { weeksInYear } from "@/lib/weeks";
@@ -11,6 +12,8 @@ import { weeksInYear } from "@/lib/weeks";
 // - consolidated URLs that 301 to a primary page (see consolidatedRedirects).
 // - API, PDF, ICS endpoints (blocked in robots.txt).
 // - Future years beyond planning horizon (current + 2).
+
+const REDIRECTED = new Set(consolidatedRedirects.map(({ source }) => source));
 
 type SitemapEntry = {
   url: string;
@@ -190,7 +193,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Reference
     "cuantas-semanas-tiene-un-mes",
     // Footer/resource pages
-    ...indexableFooterPageSlugs,
+    ...indexableFooterPageSlugs.filter((slug) => !REDIRECTED.has(`/${slug}`)),
   ];
 
   for (const page of staticPages) {
