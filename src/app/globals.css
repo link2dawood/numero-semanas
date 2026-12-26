@@ -71,7 +71,7 @@ body {
   margin: 0;
   background-color: #F7F5EE;
   color: #263028;
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

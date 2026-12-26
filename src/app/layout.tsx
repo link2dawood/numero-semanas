@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import CookieConsent from "@/components/CookieConsent";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -8,19 +8,23 @@ import { SITE_URL } from "@/lib/site";
 import { isoWeek, parseIsoDate } from "@/lib/weeks";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+// Latin subsets of the Google Fonts variable files, kept in the repo so a build
+// never depends on fonts.googleapis.com. Licences: src/app/fonts/OFL-*.txt.
+const playfair = localFont({
+  src: [
+    { path: "./fonts/playfair-display-latin.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/playfair-display-latin-italic.woff2", weight: "400 700", style: "italic" },
+  ],
   variable: "--font-playfair",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+const plusJakarta = localFont({
+  src: [{ path: "./fonts/plus-jakarta-sans-latin.woff2", weight: "300 800", style: "normal" }],
   variable: "--font-jakarta",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
 
 export const metadata: Metadata = {
