@@ -1,109 +1,157 @@
 /**
- * Moon phase calculations using a simplified synodic month algorithm.
- * The lunar cycle is approximately 29.53 days.
+ * Datos de las páginas /fases-lunares-{año}. Los instantes salen de
+ * `moonPhasesForYear` (método de Jean Meeus) y se expresan en hora peninsular
+ * española (Europe/Madrid).
  */
 
-export type MoonPhase = {
+import { nationalHolidaysForYear, easterSunday } from "./holidays";
+import { moonPhasesForYear } from "./moon";
+import { isoWeek } from "./weeks";
+
+export const FIRST_MOON_YEAR = 2027;
+export const LAST_MOON_YEAR = 2036;
+export const MOON_YEARS = Array.from(
+  { length: LAST_MOON_YEAR - FIRST_MOON_YEAR + 1 },
+  (_, index) => FIRST_MOON_YEAR + index,
+);
+
+export const moonPath = (year: number) => `/fases-lunares-${year}`;
+
+export type PhaseName = "Luna nueva" | "Cuarto creciente" | "Luna llena" | "Cuarto menguante";
+
+export type LocalPhase = {
+  instant: Date;
+  /** Fecha civil en Madrid, a medianoche local del servidor. */
   date: Date;
-  phase: "new" | "first_quarter" | "full" | "last_quarter";
-  phaseName: string;
-  emoji: string;
+  time: string;
+  phase: PhaseName;
+  week: number;
+  weekYear: number;
 };
 
-// Known new moon date for reference (January 11, 2024)
-const KNOWN_NEW_MOON = new Date(2024, 0, 11, 11, 57);
-const SYNODIC_MONTH = 29.53058867; // Days in a lunar cycle
+export const MONTH_NAMES = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
 
-function getJulianDate(date: Date): number {
-  return date.getTime() / 86400000 + 2440587.5;
+const madrid = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Madrid",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function toLocal(instant: Date, phase: PhaseName): LocalPhase {
+  const rounded = new Date(Math.round(instant.getTime() / 60_000) * 60_000);
+  const parts = Object.fromEntries(madrid.formatToParts(rounded).map((part) => [part.type, part.value]));
+  const date = new Date(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
+  const { week, year } = isoWeek(date);
+  return { instant: rounded, date, time: `${parts.hour}:${parts.minute}`, phase, week, weekYear: year };
 }
 
-function getMoonAge(date: Date): number {
-  const knownJD = getJulianDate(KNOWN_NEW_MOON);
-  const targetJD = getJulianDate(date);
-  const daysSince = targetJD - knownJD;
-  return ((daysSince % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
+export function phasesInMadrid(year: number): LocalPhase[] {
+  return [year - 1, year, year + 1]
+    .flatMap((each) => moonPhasesForYear(each))
+    .map((item) => toLocal(item.date, item.phase))
+    .filter((item) => item.date.getFullYear() === year)
+    .sort((a, b) => a.instant.getTime() - b.instant.getTime());
 }
 
-function findPhaseDate(year: number, month: number, targetAge: number): Date | null {
-  const startDate = new Date(year, month, 1);
-  const endDate = new Date(year, month + 1, 0);
+export const formatDay = (date: Date) =>
+  date.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
 
-  for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-    const age = getMoonAge(d);
-    const prevAge = getMoonAge(new Date(d.getTime() - 86400000));
+export const formatLongDay = (date: Date) =>
+  date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
 
-    // Check if we crossed the target age
-    if (
-      (prevAge > age && (prevAge >= targetAge || age <= targetAge)) || // Wrapped around
-      (prevAge <= targetAge && age >= targetAge) // Normal crossing
-    ) {
-      return new Date(d);
-    }
-  }
-  return null;
+/** Segunda luna llena de un mismo mes. */
+export function blueMoons(year: number): LocalPhase[] {
+  const full = phasesInMadrid(year).filter((item) => item.phase === "Luna llena");
+  return full.filter((item, index) => index > 0 && full[index - 1].date.getMonth() === item.date.getMonth());
 }
 
-export function getMoonPhasesForYear(year: number): MoonPhase[] {
-  const phases: MoonPhase[] = [];
-
-  // Phase ages: New (0), First Quarter (7.38), Full (14.76), Last Quarter (22.14)
-  const phaseTargets = [
-    { age: 0, phase: "new" as const, name: "Luna nueva", emoji: "🌑" },
-    { age: 7.38, phase: "first_quarter" as const, name: "Cuarto creciente", emoji: "🌓" },
-    { age: 14.76, phase: "full" as const, name: "Luna llena", emoji: "🌕" },
-    { age: 22.14, phase: "last_quarter" as const, name: "Cuarto menguante", emoji: "🌗" },
-  ];
-
-  // Calculate phases for each month
-  for (let month = 0; month < 12; month++) {
-    for (const target of phaseTargets) {
-      const date = findPhaseDate(year, month, target.age);
-      if (date && date.getFullYear() === year) {
-        // Avoid duplicates
-        const exists = phases.some(
-          p => p.phase === target.phase &&
-               Math.abs(p.date.getTime() - date.getTime()) < 86400000 * 2
-        );
-        if (!exists) {
-          phases.push({
-            date,
-            phase: target.phase,
-            phaseName: target.name,
-            emoji: target.emoji,
-          });
-        }
-      }
-    }
-  }
-
-  // Sort by date
-  return phases.sort((a, b) => a.date.getTime() - b.date.getTime());
+/** Festivos nacionales que coinciden con luna llena o luna nueva. */
+export function holidayMoons(year: number) {
+  const moons = phasesInMadrid(year).filter((item) => item.phase === "Luna llena" || item.phase === "Luna nueva");
+  return nationalHolidaysForYear(year)
+    .filter((holiday) => holiday.type === "day_off")
+    .flatMap((holiday) =>
+      moons
+        .filter((moon) => {
+          const key = [
+            moon.date.getFullYear(),
+            String(moon.date.getMonth() + 1).padStart(2, "0"),
+            String(moon.date.getDate()).padStart(2, "0"),
+          ].join("-");
+          return key === holiday.date;
+        })
+        .map((moon) => ({ holiday, moon })),
+    );
 }
 
-export function getMoonPhasesForMonth(year: number, month: number): MoonPhase[] {
-  const allPhases = getMoonPhasesForYear(year);
-  return allPhases.filter(p => p.date.getMonth() === month);
+/**
+ * Domingo de Pascua junto a la primera luna llena astronómica desde el 21 de
+ * marzo. La Pascua usa el cómputo eclesiástico, así que pueden no coincidir.
+ */
+export function easterMoon(year: number) {
+  const equinox = new Date(year, 2, 21);
+  const moon = phasesInMadrid(year).find((item) => item.phase === "Luna llena" && item.date >= equinox)!;
+  const easter = easterSunday(year);
+  const easterDate = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate());
+  const day = moon.date;
+  const sunday = new Date(day.getFullYear(), day.getMonth(), day.getDate() + (7 - day.getDay() || 7));
+  return { moon, easter: easterDate, follows: sunday.getTime() === easterDate.getTime() };
 }
 
-export function formatMoonDate(date: Date): string {
-  return date.toLocaleDateString("es-ES", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
+export function moonOverview() {
+  return MOON_YEARS.map((year) => {
+    const full = phasesInMadrid(year).filter((item) => item.phase === "Luna llena");
+    return { year, count: full.length, first: full[0], blue: blueMoons(year) };
   });
 }
 
-export function getCurrentMoonPhase(): { phase: string; illumination: number; emoji: string } {
-  const age = getMoonAge(new Date());
-  const illumination = Math.round((1 - Math.cos(age / SYNODIC_MONTH * 2 * Math.PI)) / 2 * 100);
+export function easterText(year: number): string {
+  const { moon, easter, follows } = easterMoon(year);
+  return `El Domingo de Pascua de ${year} es el ${formatDay(easter)}. La primera luna llena astronómica desde el 21 de marzo es el ${formatLongDay(moon.date)} a las ${moon.time}. ${
+    follows
+      ? "La Pascua cae el domingo siguiente, aunque su fecha se fija oficialmente con el cómputo eclesiástico."
+      : "Este año la Pascua no cae el domingo siguiente, porque su fecha se fija con el cómputo eclesiástico y no con la luna llena astronómica."
+  }`;
+}
 
-  if (age < 1.85) return { phase: "Luna nueva", illumination, emoji: "🌑" };
-  if (age < 7.38) return { phase: "Creciente", illumination, emoji: "🌒" };
-  if (age < 9.23) return { phase: "Cuarto creciente", illumination, emoji: "🌓" };
-  if (age < 14.76) return { phase: "Gibosa creciente", illumination, emoji: "🌔" };
-  if (age < 16.61) return { phase: "Luna llena", illumination, emoji: "🌕" };
-  if (age < 22.14) return { phase: "Gibosa menguante", illumination, emoji: "🌖" };
-  if (age < 24.0) return { phase: "Cuarto menguante", illumination, emoji: "🌗" };
-  return { phase: "Menguante", illumination, emoji: "🌘" };
+export function holidayText(year: number): string {
+  const hits = holidayMoons(year);
+  return hits.length
+    ? `En ${year} coinciden con una luna llena o nueva: ${hits
+        .map(({ holiday, moon }) => `${holiday.name}, ${formatDay(moon.date)} (${moon.phase.toLowerCase()} a las ${moon.time})`)
+        .join("; ")}.`
+    : `En ${year} ningún festivo nacional coincide con una luna llena o nueva.`;
+}
+
+export function moonFaqs(year: number) {
+  const phases = phasesInMadrid(year);
+  const full = phases.filter((item) => item.phase === "Luna llena");
+  const fresh = phases.filter((item) => item.phase === "Luna nueva");
+  const blue = blueMoons(year);
+  const list = (items: LocalPhase[]) => items.map((item) => `${formatDay(item.date)} (${item.time})`).join(", ");
+  return [
+    {
+      question: `¿Cuándo hay luna llena en ${year}?`,
+      answer: `En ${year} hay ${full.length} lunas llenas, en hora peninsular: ${list(full)}.`,
+    },
+    {
+      question: `¿Cuándo hay luna nueva en ${year}?`,
+      answer: `Las lunas nuevas de ${year}, en hora peninsular, son: ${list(fresh)}.`,
+    },
+    {
+      question: `¿Hay luna azul en ${year}?`,
+      answer: blue.length
+        ? `Sí. Se suele llamar luna azul a la segunda luna llena de un mismo mes: en ${year} cae el ${blue.map((item) => formatDay(item.date)).join(" y el ")}.`
+        : `No. Se suele llamar luna azul a la segunda luna llena de un mismo mes, y en ${year} ningún mes tiene dos en hora peninsular.`,
+    },
+    { question: `¿Qué relación tiene la luna llena con la Semana Santa de ${year}?`, answer: easterText(year) },
+    { question: `¿Coincide alguna luna con un festivo en ${year}?`, answer: holidayText(year) },
+  ];
 }
