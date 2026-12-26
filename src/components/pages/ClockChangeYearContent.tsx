@@ -186,13 +186,13 @@ export default function ClockChangeYearContent({ year }: { year: number }) {
             <li className="flex items-start gap-2">
               <span className="mt-1 text-olive">•</span>
               <span>
-                <strong>Otono:</strong> los días se acortan, las sillas &quot;entran&quot; → se atrasa el reloj.
+                <strong>Otoño:</strong> los días se acortan, las sillas &quot;entran&quot; → se atrasa el reloj.
               </span>
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-1 text-olive">•</span>
               <span>
-                En ingles: <em>&quot;Spring forward, fall back&quot;</em> (primavera adelante, otoño atrás).
+                En inglés: <em>&quot;Spring forward, fall back&quot;</em> (primavera adelante, otoño atrás).
               </span>
             </li>
           </ul>

@@ -205,7 +205,7 @@ export default function WorkingDaysYearContent({ year }: { year: number }) {
             <li className="flex items-start gap-2">
               <span className="mt-1 text-olive">•</span>
               <span>
-                Solo se restan los <strong>festivos nacionales</strong>. Los festivos autonómicos y locales varian segun tu ubicación.
+                Solo se restan los <strong>festivos nacionales</strong>. Los festivos autonómicos y locales varían según tu ubicación.
               </span>
             </li>
             <li className="flex items-start gap-2">

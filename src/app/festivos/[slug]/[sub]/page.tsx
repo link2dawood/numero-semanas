@@ -114,7 +114,7 @@ export async function generateMetadata({ params }: SubPageProps): Promise<Metada
 
     return {
       title: `${holiday.name} ${year} — ${formatLong(date)} | NumeroSemanas`,
-      description: `${holiday.name} en ${year} cae el ${capitalize(weekdayName(date))}, ${formatLong(date)}. Consulta si es festivo nacional, autonómico o local.`,
+      description: `${holiday.name} en ${year} cae en ${weekdayName(date)}, ${formatLong(date)}. Consulta si es festivo nacional, autonómico o local.`,
       alternates: { canonical: `/festivos/${year}/${sub}` },
       robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
       openGraph: {
@@ -427,7 +427,7 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
   const faqs = [
     {
       question: `¿Qué día cae ${holiday.name} en ${year}?`,
-      answer: `En ${year}, ${holiday.name} cae el <strong>${capitalize(weekdayName(date))}</strong>, ${formatLong(date)}.${mondayText ? ` ${mondayText}` : isSunday ? " Como cae en domingo, no hay día de descanso adicional." : ""}`,
+      answer: `En ${year}, ${holiday.name} cae en <strong>${weekdayName(date)}</strong>, ${formatLong(date)}.${mondayText ? ` ${mondayText}` : isSunday ? " Como cae en domingo, no hay día de descanso adicional." : ""}`,
     },
     {
       question: `¿${holiday.name} es festivo en toda España?`,
@@ -513,7 +513,7 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
             </h2>
             <p className="text-muted">
               {holiday.name} es un <strong>festivo nacional</strong> y se celebra en las{" "}
-              <strong>17 comunidades autónomas</strong> y las 2 ciudades autónomas de España.
+              <strong>17 comunidades autónomas</strong> y las 2 ciudades autónomas de España.{" "}
               {isSunday
                 ? "Este año cae en domingo, así que el descanso del lunes depende de cada comunidad."
                 : "Es un día de descanso laboral en todo el territorio nacional."}
