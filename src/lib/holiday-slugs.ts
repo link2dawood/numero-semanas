@@ -1,4 +1,5 @@
-import type { Holiday } from "./holidays";
+import { TERRITORIES, type Holiday } from "./holidays";
+import { formatLong } from "./weeks";
 
 // Known holiday slugs with their canonical names
 export const HOLIDAY_SLUGS: Record<string, { name: string; searchTerms: string[] }> = {
@@ -37,4 +38,25 @@ export function holidayPageHref(holiday: Pick<Holiday, "name" | "date">): string
   if (year < FIRST_HOLIDAY_PAGE_YEAR || year > LAST_HOLIDAY_PAGE_YEAR) return null;
   const slug = Object.keys(HOLIDAY_SLUGS).find((key) => findHoliday([holiday as Holiday], key));
   return slug ? `/festivos/${year}/${slug}` : null;
+}
+
+/**
+ * Frase sobre el lunes que sustituye a un festivo caído en domingo, o null si
+ * no lo hay. Sin lista de comunidades en los datos, no se afirma dónde se aplica.
+ */
+export function substituteMondayText(holidays: Holiday[], holiday: Holiday): string | null {
+  const monday = holidays.find(
+    (item) => item.type === "day_off" && item.observanceDate === holiday.date,
+  );
+  if (!monday) return null;
+  const day = formatLong(new Date(`${monday.date}T00:00:00`));
+  const names = TERRITORIES.filter((item) => monday.territories?.includes(item.slug)).map((item) => item.name);
+  if (names.length === TERRITORIES.length) {
+    return `Como cae en domingo, el descanso pasa al lunes, ${day}, en toda España.`;
+  }
+  if (names.length > 0) {
+    const list = new Intl.ListFormat("es", { type: "conjunction" }).format(names);
+    return `Como cae en domingo, el descanso pasa al lunes, ${day}, en ${list}.`;
+  }
+  return `Como cae en domingo, el descanso puede pasar al lunes, ${day}, según la comunidad autónoma. Consulta el calendario de tu comunidad.`;
 }

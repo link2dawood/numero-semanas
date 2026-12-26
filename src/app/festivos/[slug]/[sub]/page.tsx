@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqBlock from "@/components/FaqBlock";
 import RelatedLinks from "@/components/RelatedLinks";
-import { HOLIDAY_SLUGS, findHoliday } from "@/lib/holiday-slugs";
+import { HOLIDAY_SLUGS, findHoliday, substituteMondayText } from "@/lib/holiday-slugs";
 import {
   nationalHolidaysForYear,
   holidaysForYearAndTerritory,
@@ -391,6 +391,7 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
   const date = new Date(holiday.date + "T00:00:00");
   const isSunday = date.getDay() === 0;
   const { week, year: isoYear } = isoWeek(date);
+  const mondayText = isSunday ? substituteMondayText(holidays, holiday) : null;
 
   // Get other years for this holiday
   const otherYears = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => {
@@ -410,7 +411,7 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
   const faqs = [
     {
       question: `¿Qué día cae ${holiday.name} en ${year}?`,
-      answer: `En ${year}, ${holiday.name} cae el <strong>${capitalize(weekdayName(date))}</strong>, ${formatLong(date)}.${isSunday ? " Como cae en domingo, no hay día de descanso adicional." : ""}`,
+      answer: `En ${year}, ${holiday.name} cae el <strong>${capitalize(weekdayName(date))}</strong>, ${formatLong(date)}.${mondayText ? ` ${mondayText}` : isSunday ? " Como cae en domingo, no hay día de descanso adicional." : ""}`,
     },
     {
       question: `¿${holiday.name} es festivo en toda España?`,
@@ -465,6 +466,7 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
           <p className="mt-2 text-muted">
             Semana {week} · Año ISO {isoYear}
           </p>
+          {mondayText && <p className="mt-3 text-forest-dark">{mondayText}</p>}
         </header>
 
         {/* Date Card */}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOLIDAY_SLUGS, findHoliday, holidayPageHref } from "./holiday-slugs";
+import { HOLIDAY_SLUGS, findHoliday, holidayPageHref, substituteMondayText } from "./holiday-slugs";
 import { nationalHolidaysForYear } from "./holidays";
 
 describe("enlaces a páginas de festivos", () => {
@@ -14,6 +14,19 @@ describe("enlaces a páginas de festivos", () => {
         expect(findHoliday(holidays, slug)).not.toBeNull();
       }
     }
+  });
+
+  it("explica el lunes sustitutivo en la página del festivo que cae en domingo", () => {
+    for (let year = 2025; year <= 2028; year += 1) {
+      const holidays = nationalHolidaysForYear(year);
+      for (const monday of holidays.filter((item) => item.observanceDate)) {
+        const slug = holidayPageHref(monday)!.split("/").at(-1)!;
+        const text = substituteMondayText(holidays, findHoliday(holidays, slug)!);
+        expect(text, monday.name).toContain(`${Number(monday.date.slice(8))} de`);
+      }
+    }
+    const holidays = nationalHolidaysForYear(2027);
+    expect(substituteMondayText(holidays, findHoliday(holidays, "reyes")!)).toBeNull();
   });
 
   it("usa el festivo correcto y no enlaza años sin página", () => {
