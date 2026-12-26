@@ -3,7 +3,13 @@ import type { MetadataRoute } from "next";
 import { indexableFooterPageSlugs } from "@/lib/footer-pages";
 import { TERRITORIES } from "@/lib/holidays";
 import { consolidatedRedirects } from "@/lib/redirects";
-import { SITE_URL } from "@/lib/site";
+import {
+  LAST_HOLIDAY_YEAR,
+  LAST_LISTED_YEAR,
+  LAST_REGIONAL_HOLIDAY_YEAR,
+  PLANNING_YEARS,
+  SITE_URL,
+} from "@/lib/site";
 import { sunCities } from "@/lib/sun";
 import { weeksInYear } from "@/lib/weeks";
 
@@ -11,7 +17,7 @@ import { weeksInYear } from "@/lib/weeks";
 // - "semanas/2026", "calendario/2027": 308 redirects to their canonical pages.
 // - consolidated URLs that 301 to a primary page (see consolidatedRedirects).
 // - API, PDF, ICS endpoints (blocked in robots.txt).
-// - Future years beyond planning horizon (current + 2).
+// - Regional holiday calendars after LAST_REGIONAL_HOLIDAY_YEAR: not decided yet.
 
 const REDIRECTED = new Set(consolidatedRedirects.map(({ source }) => source));
 
@@ -24,23 +30,26 @@ type SitemapEntry = {
 
 // Content update milestone (used for lastModified on pages without year-specific data)
 const CONTENT_UPDATED = new Date("2026-11-25");
+// Yearly holiday, bridge, clock change and working day pages through 2035
+const YEAR_PAGES_UPDATED = new Date("2026-12-26");
 
 // Current year for calculating ranges
 const CURRENT_YEAR = new Date().getFullYear();
 // Week pages before this year have noindex, so exclude from sitemap
 const NOINDEX_BEFORE_YEAR = 2025;
-// Include years from NOINDEX_BEFORE_YEAR up to current + 2 for forward planning
+// Include years from NOINDEX_BEFORE_YEAR to the end of the published horizon
 const FIRST_YEAR = NOINDEX_BEFORE_YEAR;
-const LAST_YEAR = Math.min(CURRENT_YEAR + 2, 2035);
+const LAST_YEAR = LAST_LISTED_YEAR;
 
 // Holiday data availability (published ~October of previous year)
 // Align with the page's NOINDEX_BEFORE_YEAR to avoid sitemap/noindex conflicts
 const FIRST_HOLIDAY_YEAR = NOINDEX_BEFORE_YEAR;
-const LAST_HOLIDAY_YEAR = 2028;
 
 function holidayDataDate(year: number): Date {
-  // Holiday data is typically published in October of the previous year
-  return new Date(`${year - 1}-10-15`);
+  // Holiday data is typically published in October of the previous year.
+  // Years the BOE has not published yet use the date these pages were prepared.
+  const published = new Date(`${year - 1}-10-15`);
+  return published > CONTENT_UPDATED ? YEAR_PAGES_UPDATED : published;
 }
 
 function weekDataDate(year: number): Date {
@@ -120,7 +129,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // ─────────────────────────────────────────────────────────────────────────
   // Holiday pages: /festivos/{year}, /festivos/{year}/{holiday}, /festivos/{territory}/{year}
-  // Limited to years with verified holiday data (2020-2028)
+  // National dates run to LAST_HOLIDAY_YEAR, regional calendars stop earlier
   // ─────────────────────────────────────────────────────────────────────────
   const holidaySlugs = [
     "ano-nuevo",
@@ -158,6 +167,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
 
     // Territory pages
+    if (year > LAST_REGIONAL_HOLIDAY_YEAR) continue;
     for (const territory of TERRITORIES) {
       entries.push({
         url: `${SITE_URL}/festivos/${territory.slug}/${year}`,
@@ -176,9 +186,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "semanas-2026",
     "lista-semanas-2027",
     "calendario-2027",
-    "puentes-2027",
-    "cambio-horario-2027",
-    "dias-laborables-2027",
     ...MOON_YEARS.map((year) => `fases-lunares-${year}`),
     // Tools (widget is embed-only, its landing page is widget-numero-semana in footer pages)
     "calculadora-dias-entre-fechas",
@@ -203,6 +210,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     });
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Bridge day, clock change and working day pages, one per year
+  // ─────────────────────────────────────────────────────────────────────────
+  for (const year of PLANNING_YEARS) {
+    for (const family of ["puentes", "cambio-horario", "dias-laborables"]) {
+      entries.push({
+        url: `${SITE_URL}/${family}-${year}`,
+        lastModified: YEAR_PAGES_UPDATED,
+        changeFrequency: "yearly",
+        priority: 0.6,
+      });
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import { TERRITORIES, type Holiday } from "./holidays";
+import { LAST_HOLIDAY_YEAR } from "./site";
 import { formatLong } from "./weeks";
 
 // Known holiday slugs with their canonical names
@@ -12,7 +13,7 @@ export const HOLIDAY_SLUGS: Record<string, { name: string; searchTerms: string[]
   "todos-los-santos": { name: "Todos los Santos", searchTerms: ["todos los santos", "1 noviembre"] },
   "constitucion": { name: "Día de la Constitución Española", searchTerms: ["constitución", "6 diciembre"] },
   "inmaculada": { name: "Inmaculada Concepción", searchTerms: ["inmaculada", "8 diciembre"] },
-  "navidad": { name: "Natividad del Señor", searchTerms: ["navidad", "25 diciembre"] },
+  "navidad": { name: "Natividad del Señor", searchTerms: ["navidad", "natividad", "25 diciembre"] },
 };
 
 export function findHoliday(holidays: Holiday[], slug: string): Holiday | null {
@@ -27,7 +28,7 @@ export function findHoliday(holidays: Holiday[], slug: string): Holiday | null {
 
 /** Años con página propia por festivo, los mismos que publica el sitemap. */
 const FIRST_HOLIDAY_PAGE_YEAR = 2025;
-const LAST_HOLIDAY_PAGE_YEAR = 2028;
+const LAST_HOLIDAY_PAGE_YEAR = LAST_HOLIDAY_YEAR;
 
 /**
  * Página del festivo, o null si no existe. Un lunes sustitutivo lleva a la

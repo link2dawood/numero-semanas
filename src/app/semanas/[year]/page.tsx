@@ -13,7 +13,7 @@ export const dynamicParams = true;
 
 // Static generation range - aligned with sitemap.xml (2025 to current+2)
 const STATIC_FIRST_YEAR = 2025;
-const STATIC_LAST_YEAR = Math.min(new Date().getFullYear() + 2, 2035);
+const STATIC_LAST_YEAR = 2035;
 
 // Only pre-render indexable years; historical years render dynamically with noindex
 export function generateStaticParams() {

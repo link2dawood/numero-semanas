@@ -11,17 +11,24 @@ import {
   hasVerifiedData,
   type TerritorySlug,
 } from "@/lib/holidays";
-import { SITE_URL } from "@/lib/site";
+import {
+  LAST_HOLIDAY_YEAR,
+  LAST_REGIONAL_HOLIDAY_YEAR,
+  PLANNING_YEARS,
+  SITE_URL,
+  calendarYearHref,
+  weeksYearHref,
+} from "@/lib/site";
 import { capitalize, formatLong, weekdayName } from "@/lib/weeks";
 
 type FestivosSlugPageProps = { params: Promise<{ slug: string }> };
 
 const MIN_YEAR = 2020; // Minimum year the page can render
-const MAX_YEAR = 2028; // Maximum year with verified holiday data
+const MAX_YEAR = LAST_HOLIDAY_YEAR; // National dates are computed for the whole horizon
 const NOINDEX_BEFORE_YEAR = 2025; // Historical pages get noindex
 // Static generation range - aligned with sitemap.xml
 const STATIC_FIRST_YEAR = 2025;
-const STATIC_LAST_YEAR = 2028;
+const STATIC_LAST_YEAR = LAST_HOLIDAY_YEAR;
 const TERRITORY_SLUGS = new Set(TERRITORIES.map((t) => t.slug));
 
 function isYear(slug: string): boolean {
@@ -58,12 +65,15 @@ export async function generateMetadata({
   if (isYear(slug)) {
     const year = Number(slug);
     const verified = hasVerifiedData(year);
-    const status = verified ? "" : " (proyectados)";
     const shouldIndex = year >= NOINDEX_BEFORE_YEAR;
 
     return {
-      title: `Festivos ${year} en España — Calendario laboral${status} | NumeroSemanas`,
-      description: `Festivos nacionales de ${year} en España según el BOE. Consulta las fechas oficiales, días de descanso y festivos por comunidad autónoma.`,
+      title: verified
+        ? `Festivos ${year} en España — Calendario laboral | NumeroSemanas`
+        : `Festivos ${year} en España: fechas previstas | NumeroSemanas`,
+      description: verified
+        ? `Festivos nacionales de ${year} en España según el BOE. Consulta las fechas oficiales, días de descanso y festivos por comunidad autónoma.`
+        : `Fechas previstas de los festivos nacionales de ${year} en España, con el día de la semana de cada uno. El BOE publica el calendario oficial en otoño de ${year - 1}.`,
       alternates: { canonical: `/festivos/${year}` },
       robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
       openGraph: {
@@ -100,16 +110,22 @@ export default async function FestivosSlugPage({ params }: FestivosSlugPageProps
   }
 
   const year = Number(slug);
-  const holidays = nationalHolidaysForYear(year).filter((h) => h.type === "day_off");
   const source = getSource(year);
   const verified = hasVerifiedData(year);
+  const national = verified
+    ? nationalHolidaysForYear(year).filter((h) => h.type === "day_off")
+    : // Sin calendario oficial se muestran las diez fechas nacionales, también en domingo.
+      nationalHolidaysForYear(year).filter((h) => !h.observanceDate);
+  const sundays = national.filter((h) => new Date(`${h.date}T00:00:00`).getDay() === 0);
 
-  const national = holidays.filter((h) => h.scope === "national");
+  const regionalYear = year <= LAST_REGIONAL_HOLIDAY_YEAR ? year : 2027;
 
   const faqs = [
     {
       question: `¿Cuántos festivos nacionales hay en ${year}?`,
-      answer: `En ${year} hay <strong>${national.length} festivos nacionales</strong> según el calendario laboral oficial publicado en el BOE.`,
+      answer: verified
+        ? `En ${year} hay <strong>${national.length} festivos nacionales</strong> según el calendario laboral oficial publicado en el BOE.`
+        : `Para ${year} se prevén <strong>${national.length} fechas de festivo nacional</strong>${sundays.length ? `, ${sundays.length === 1 ? "una de ellas" : `${sundays.length} de ellas`} en domingo` : ", ninguna en domingo"}. Son fechas calculadas: el BOE publica el calendario oficial en otoño de ${year - 1}.`,
     },
     {
       question: "¿Cuál es la diferencia entre festivos nacionales y autonómicos?",
@@ -124,13 +140,19 @@ export default async function FestivosSlugPage({ params }: FestivosSlugPageProps
     {
       question: "¿Qué pasa si un festivo cae en domingo?",
       answer:
-        "Algunos festivos <strong>se trasladan al lunes siguiente</strong> cuando caen en domingo. Sin embargo, los festivos irrenunciables no se trasladan y simplemente coinciden con domingo.",
+        "Cada comunidad autónoma decide si <strong>traslada el descanso al lunes siguiente</strong> o lo sustituye por otro festivo propio. Por eso el lunes no siempre es festivo en toda España.",
     },
   ];
 
   const relatedLinks = [
-    { label: `Calendario ${year}`, href: `/calendario/${year}` },
-    { label: `Semanas ${year}`, href: `/semanas/${year}` },
+    { label: `Calendario ${year}`, href: calendarYearHref(year) },
+    { label: `Semanas ${year}`, href: weeksYearHref(year) },
+    ...(PLANNING_YEARS.includes(year)
+      ? [
+          { label: `Puentes ${year}`, href: `/puentes-${year}` },
+          { label: `Días laborables ${year}`, href: `/dias-laborables-${year}` },
+        ]
+      : []),
     year > MIN_YEAR
       ? { label: `Festivos ${year - 1}`, href: `/festivos/${year - 1}` }
       : null,
@@ -172,7 +194,9 @@ export default async function FestivosSlugPage({ params }: FestivosSlugPageProps
             Festivos {year} en España
           </h1>
           <p className="mt-3 text-lg text-muted">
-            Calendario de festivos nacionales y días de descanso oficial según el BOE.
+            {verified
+              ? "Calendario de festivos nacionales y días de descanso oficial según el BOE."
+              : `Fechas previstas de los festivos nacionales. El BOE publica el calendario oficial de ${year} en otoño de ${year - 1}.`}
           </p>
           {source && (
             <p className="mt-2 text-sm text-muted">
@@ -192,7 +216,7 @@ export default async function FestivosSlugPage({ params }: FestivosSlugPageProps
         {/* National Holidays */}
         <section className="mb-10">
           <h2 className="mb-4 text-xl font-semibold text-forest-dark">
-            Festivos nacionales ({national.length})
+            Festivos nacionales{verified ? "" : " previstos"} ({national.length})
           </h2>
           <div className="overflow-hidden rounded-2xl border border-border bg-card">
             <table className="w-full">
@@ -238,15 +262,15 @@ export default async function FestivosSlugPage({ params }: FestivosSlugPageProps
             Festivos por comunidad autónoma
           </h2>
           <p className="mb-4 text-muted">
-            Además de los festivos nacionales, cada comunidad autónoma tiene sus
-            propios días festivos. Selecciona tu comunidad para ver el
-            calendario completo.
+            {year <= LAST_REGIONAL_HOLIDAY_YEAR
+              ? "Además de los festivos nacionales, cada comunidad autónoma tiene sus propios días festivos. Selecciona tu comunidad para ver el calendario completo."
+              : `Cada comunidad autónoma fija sus festivos año a año, así que los de ${year} todavía no se conocen. Consulta el último calendario disponible, el de ${regionalYear}.`}
           </p>
           <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
             {TERRITORIES.map((territory) => (
               <Link
                 key={territory.slug}
-                href={`/festivos/${territory.slug}/${year}`}
+                href={`/festivos/${territory.slug}/${regionalYear}`}
                 className="rounded-xl border border-border bg-card px-4 py-3 font-medium text-forest-dark transition hover:border-olive hover:bg-cream"
               >
                 {territory.name}

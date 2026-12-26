@@ -17,13 +17,12 @@ import {
   phasesInMadrid,
   type LocalPhase,
 } from "@/lib/fases-lunares";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, LAST_HOLIDAY_YEAR } from "@/lib/site";
 import { faqPageJsonLd } from "@/lib/structured-data";
 
 // Años que las páginas de semana y de calendario pueden mostrar.
 const LAST_LINKABLE_YEAR = 2035;
 // Último año con datos de festivos en /festivos/{año}.
-const LAST_HOLIDAY_YEAR = 2028;
 
 export function moonMetadata(year: number): Metadata {
   const phases = phasesInMadrid(year);
