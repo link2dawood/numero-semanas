@@ -393,8 +393,10 @@ export default function CalendarYearView({
                   {row.map((date) => {
                     const iso = dateToIso(date);
                     const holidays = holidayMap.get(iso) || [];
-                    const dayOff = holidays.find(h => h.type === "day_off");
-                    const observance = holidays.find(h => h.type === "observance");
+                    // In the national view a moved Monday is marked, but not as a day off.
+                    const onlySomeCommunities = (h: HolidayInfo) => !communitySlug && Boolean(h.moved);
+                    const dayOff = holidays.find(h => h.type === "day_off" && !onlySomeCommunities(h));
+                    const observance = holidays.find(h => h.type === "observance" || onlySomeCommunities(h));
                     const holiday = dayOff || observance;
                     const inMonth = date.getMonth() === month;
                     const current = iso === today;
@@ -403,7 +405,9 @@ export default function CalendarYearView({
 
                     // Build tooltip with all holiday info
                     const tooltip = holidays.map(h => {
-                      const typeLabel = h.type === "observance" ? " (celebración)" : "";
+                      const typeLabel = h.type === "observance"
+                        ? " (celebración)"
+                        : onlySomeCommunities(h) && !h.name.includes("según la comunidad") ? " (según la comunidad)" : "";
                       const scopeLabel = h.scope === "local" ? " [local]" : h.scope === "regional" ? " [autonómico]" : "";
                       return `${h.name}${typeLabel}${scopeLabel}`;
                     }).join("; ");
