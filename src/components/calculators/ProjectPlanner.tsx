@@ -34,7 +34,8 @@ function countWorkingDaysInRange(start: Date, end: Date): number {
   const holidays = new Set<string>();
   for (let y = start.getFullYear(); y <= end.getFullYear(); y++) {
     nationalHolidaysForYear(y)
-      .filter((h) => h.type === "day_off" && h.scope === "national")
+      // A Monday moved from a Sunday holiday is not a day off in every community.
+      .filter((h) => h.type === "day_off" && h.scope === "national" && !h.observanceDate)
       .forEach((h) => holidays.add(h.date));
   }
 

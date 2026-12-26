@@ -30,7 +30,8 @@ function getHolidaysInRange(start: Date, end: Date): { date: string; name: strin
 
   for (let year = startYear; year <= endYear; year++) {
     const yearHolidays = nationalHolidaysForYear(year)
-      .filter((h) => h.type === "day_off" && h.scope === "national");
+      // A Monday moved from a Sunday holiday is not a day off in every community.
+      .filter((h) => h.type === "day_off" && h.scope === "national" && !h.observanceDate);
 
     for (const h of yearHolidays) {
       if (h.date >= dateToIso(start) && h.date <= dateToIso(end)) {

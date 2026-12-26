@@ -37,7 +37,7 @@ type WeekData = {
   monday: Date;
   sunday: Date;
   days: DayInfo[];
-  holidays: { name: string; date: string; href: string | null }[];
+  holidays: { name: string; date: string; href: string | null; regionalOnly: boolean }[];
   parity: "par" | "impar";
   totalWeeksInYear: number;
 };
@@ -120,7 +120,7 @@ function getWeekData(week: number, year: number): WeekData | null {
     monday,
     sunday,
     days,
-    holidays: weekHolidays.map((h) => ({ name: h.name, date: h.date, href: holidayPageHref(h) })),
+    holidays: weekHolidays.map((h) => ({ name: h.name, date: h.date, href: holidayPageHref(h), regionalOnly: Boolean(h.observanceDate) })),
     parity: week % 2 === 0 ? "par" : "impar",
     totalWeeksInYear: totalWeeks,
   };
@@ -257,7 +257,14 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
 
   // Get unique facts for this week
   const weekFactsData = getWeekFacts(week);
-  const workingDaysInfo = calculateWorkingDays(data.holidays);
+  // The Monday after a Sunday holiday is a day off only where the community
+  // moves it, so it never reduces the national working days.
+  const nationalHolidays = data.holidays.filter((h) => !h.regionalOnly);
+  const movedHolidays = data.holidays.filter((h) => h.regionalOnly);
+  const movedNote = movedHolidays
+    .map((h) => ` El ${formatLong(new Date(h.date + "T00:00:00"))} es festivo solo en las comunidades que trasladan la fiesta del domingo.`)
+    .join("");
+  const workingDaysInfo = calculateWorkingDays(nationalHolidays);
   const uniqueContent = getWeekUniqueContent(week);
 
   // Navigation: previous and next week
@@ -278,14 +285,14 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
     },
     {
       question: `¿Cuántos días laborables tiene la semana ${week} de ${year}?`,
-      answer: `La semana ${week} de ${year} tiene <strong>${workingDaysInfo.total} días laborables</strong>. ${workingDaysInfo.details}.`,
+      answer: `La semana ${week} de ${year} tiene <strong>${workingDaysInfo.total} días laborables</strong>. ${workingDaysInfo.details}.${movedNote}`,
     },
     {
       question: `¿Hay festivos en la semana ${week} de ${year}?`,
       answer:
-        data.holidays.length > 0
-          ? `Sí, hay ${data.holidays.length} festivo${data.holidays.length > 1 ? "s" : ""} nacional${data.holidays.length > 1 ? "es" : ""}: ${data.holidays.map((h) => h.name).join(", ")}.`
-          : `No hay festivos nacionales en la semana ${week} de ${year}. Consulta los festivos autonómicos y locales de tu zona.`,
+        nationalHolidays.length > 0
+          ? `Sí, hay ${nationalHolidays.length} festivo${nationalHolidays.length > 1 ? "s" : ""} nacional${nationalHolidays.length > 1 ? "es" : ""}: ${nationalHolidays.map((h) => h.name).join(", ")}.${movedNote}`
+          : `No hay festivos en toda España en la semana ${week} de ${year}.${movedNote} Consulta los festivos autonómicos y locales de tu zona.`,
     },
     {
       question: `¿Qué época del año es la semana ${week}?`,
@@ -421,7 +428,7 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
         {data.holidays.length > 0 && (
           <section className="mb-10">
             <h2 className="mb-4 text-xl font-semibold text-forest-dark">
-              Festivos nacionales esta semana
+              {movedHolidays.length > 0 ? "Festivos de esta semana" : "Festivos nacionales esta semana"}
             </h2>
             <ul className="space-y-2">
               {data.holidays.map((holiday) => (
