@@ -120,3 +120,47 @@ BASE_URL=https://numerosemanas.es npm run check:images
 ```
 
 Also verify the contact form, PDF/iCalendar downloads, cookie consent, GA4 Realtime/DebugView, and mobile/desktop PageSpeed Insights.
+
+## Related websites and task rules
+
+These projects share the week-number, calendar, and date-tool niche. Before defining or carrying out a task, identify the target project and use its language. Similar features must still use each site's own calendar data, holidays, branding, and URLs.
+
+| Project | Website | WSL project path | Required website language |
+| --- | --- | --- | --- |
+| Weeknr.date | [weeknr.date](https://weeknr.date) | `/home/link2dawood/projects/weeknr-date` | Dutch only (`nl`) |
+| NumeroSemanas | [numerosemanas.es](https://numerosemanas.es) | `/home/link2dawood/projects/numero-semanas` | Spanish only (`es`) |
+| Viikkonro / Viikko Nro | [viikkonro.fi](https://viikkonro.fi) | `/home/link2dawood/projects/Viikkonro` | Finnish only (`fi`) |
+
+Windows paths for the same projects:
+
+```text
+Weeknr.date:   \\wsl.localhost\Ubuntu-24.04\home\link2dawood\projects\weeknr-date
+NumeroSemanas: \\wsl.localhost\Ubuntu-24.04\home\link2dawood\projects\numero-semanas
+Viikkonro:     \\wsl.localhost\Ubuntu-24.04\home\link2dawood\projects\Viikkonro
+```
+
+The matching machine-readable project registry and task record are in [`config.env`](config.env). This is a non-secret reference file for contributors and agents; Vite does not load it automatically. Runtime environment values still belong in `.env.local` or the deployment environment.
+
+## Shared pending-work workflow
+
+The project-wide instructions are in [`AGENTS.md`](AGENTS.md). For every task, inspect the equivalent work in **all three websites** and their relevant files. Record evidence of whether each is pending, completed, not applicable, blocked, or not checked. Complete the work in every applicable project where it is pending; if all three are pending, complete it in all three. This is the standing authorization unless the user explicitly limits a task's scope.
+
+Use Weeknr.date's Dutch, NumeroSemanas' Spanish, and Viikkonro's Finnish. Update each affected project's relevant files and validate its implementation. Append matching task records to that project's README and `config.env`. Every final report must state each site's starting/final status, files checked or changed, validation results, and remaining work or blockers. See [`AGENTS.md`](AGENTS.md) for the full rule and the report template.
+
+### Shared workflow task log
+
+| Task ID | Date | Target project | Website language | Scope | Status | Validation / outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| CROSS_PROJECT_PENDING_20261224 | 2026-12-24 | NumeroSemanas | es | Define and synchronize the pending-work check, completion rule, and per-project reporting across all three websites. | Complete | Policy copies, instruction links, language mapping, matching task records, and diff whitespace checked in all three projects; documentation-only changes. |
+| CLAUDE_RULE_20261224 | 2026-12-24 | NumeroSemanas | es | Put the full mandatory cross-project pending-work rule, language mapping, paths, and reporting requirements at the top of CLAUDE.md in all three projects. | Complete | Identical full rule verified at CLAUDE.md line 3 in all three projects; language mapping, task-record consistency, config syntax, and diff whitespace checks passed. |
+| WEEK_HOLIDAY_LINKS_20261224 | 2026-12-24 | NumeroSemanas | es | Enlazar los festivos de las paginas semanales con su propia pagina. | complete | Corrected 2026-12-26: the earlier not_applicable status was wrong, because per-holiday pages exist for 2025 to 2028. Merged as PR 3 on 2026-12-26: week pages link each national holiday to its page, and pages for Sunday holidays name the substitute Monday. 136 tests and CI passed; live weeks 1, 12 and 33 of 2027 and week 45 of 2026 checked. |
+| LOW_CTR_TITLES_20261224 | 2026-12-24 | NumeroSemanas | es | Reescribir titulos y descripciones de las paginas de semanas en un anio, dias laborables y Carnaval. | blocked | Not checked for low CTR: the Search Console plan covers only viikkonro.fi and no property swap is available before 2026-12-28. The weeks-in-year and working-days pages exist; there is no Carnaval page; titles were not changed without performance data. |
+| MOON_PAGES_10Y_20261226 | 2026-12-26 | NumeroSemanas | es | Paginas de fases lunares para los proximos diez anios, con contenido, enlaces internos y schema, sin noindex en paginas de contenido. | complete | Starting status pending. Pages for 2027 to 2036 merged as PR 1 on 2026-12-26 and live in the sitemap. Wrong quarter moon times were corrected in PR 2 (see MOON_ACCURACY_20261226). Owner decision: the noindex on old-year pages stays. |
+| WEEK_OBSERVANCE_LINKS_20261226 | 2026-12-26 | NumeroSemanas | es | Incluir las conmemoraciones con pagina propia en las paginas semanales. | not_applicable | There are no per-observance pages. No code changed. |
+| NEW_YEAR_HORIZON_20261224 | 2026-12-24 | NumeroSemanas | es | Cambio de año: comprobar pruebas y rango de años desde el 1 de enero de 2027. | pending | Unit tests, production build and a check of every sitemap page with the clock at 2027-01-01 and 2027-01-04 are queued; no result yet. |
+| LOPPIAINEN_2027_20261224 | 2026-12-24 | NumeroSemanas | es | Reyes 2027: título y días libres. | not_checked | /festivos/2027/reyes exists; its title and content were not reviewed. The Search Console plan covers only viikkonro.fi until a property swap is available on 2026-12-28. |
+| FLAG_DAYS_20261224 | 2026-12-24 | NumeroSemanas | es | Días de bandera: horarios, contexto y próximo día. | not_applicable | No flag-day page in the live sitemap. |
+| GSC_REVIEW_20261226 | 2026-12-26 | NumeroSemanas | es | Revisión de Search Console y tareas de fin de año. | blocked | The Search Console plan covers only viikkonro.fi until a property swap is available on 2026-12-28. |
+| LEAVE_LINKS_20261226 | 2026-12-26 | NumeroSemanas | es | Enlaces internos a /calculadora-vacaciones desde calendarios, años y semanas de verano. | complete | Starting status pending. Merged as PR 3 on 2026-12-26. Links go to /planificador-vacaciones, because /calculadora-vacaciones is a text page without a calculator. Live /calendario/2027 and weeks 30 and 33 of 2027 link to it; week 40 does not, as intended. |
+| MOON_ACCURACY_20261226 | 2026-12-26 | NumeroSemanas | es | Corregir las fechas de los cuartos lunares y las horas de las fases (PR 2). | complete | Starting status pending. Merged as PR 2 on 2026-12-26. Quarter moons used the new-moon terms and were up to about 5.5 hours off: 34 of 247 quarter dates in 2027 to 2036 and 3 in 2026 were wrong. 133 tests and CI passed; tests compare 12 phases with NASA. All 494 live times for 2027 to 2036 match the corrected calculation. |
+| BREADCRUMB_SCHEMA_20261226 | 2026-12-26 | NumeroSemanas | es | Schema de migas de pan en las páginas generadas. | not_applicable | No change needed: live week, calendar, year, holiday and moon pages for 2027 carry BreadcrumbList. |
