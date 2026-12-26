@@ -4,13 +4,13 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqBlock from "@/components/FaqBlock";
 import RelatedLinks from "@/components/RelatedLinks";
+import { HOLIDAY_SLUGS, findHoliday, substituteMondayText } from "@/lib/holiday-slugs";
 import {
   nationalHolidaysForYear,
   holidaysForYearAndTerritory,
   TERRITORIES,
   hasVerifiedData,
   getSource,
-  type Holiday,
   type TerritorySlug,
 } from "@/lib/holidays";
 import { SITE_URL } from "@/lib/site";
@@ -27,20 +27,6 @@ const STATIC_LAST_YEAR = 2028;
 const TERRITORY_SLUGS = new Set(TERRITORIES.map((t) => t.slug));
 const TERRITORY_MAP = new Map(TERRITORIES.map((t) => [t.slug, t.name]));
 
-// Known holiday slugs with their canonical names
-const HOLIDAY_SLUGS: Record<string, { name: string; searchTerms: string[] }> = {
-  "ano-nuevo": { name: "Año Nuevo", searchTerms: ["año nuevo", "1 enero"] },
-  "reyes": { name: "Epifanía del Señor", searchTerms: ["reyes", "epifanía", "6 enero"] },
-  "viernes-santo": { name: "Viernes Santo", searchTerms: ["viernes santo"] },
-  "fiesta-del-trabajo": { name: "Fiesta del Trabajo", searchTerms: ["trabajo", "1 mayo"] },
-  "asuncion": { name: "Asunción de la Virgen", searchTerms: ["asunción", "15 agosto"] },
-  "fiesta-nacional": { name: "Fiesta Nacional de España", searchTerms: ["fiesta nacional", "12 octubre", "hispanidad"] },
-  "todos-los-santos": { name: "Todos los Santos", searchTerms: ["todos los santos", "1 noviembre"] },
-  "constitucion": { name: "Día de la Constitución Española", searchTerms: ["constitución", "6 diciembre"] },
-  "inmaculada": { name: "Inmaculada Concepción", searchTerms: ["inmaculada", "8 diciembre"] },
-  "navidad": { name: "Natividad del Señor", searchTerms: ["navidad", "25 diciembre"] },
-};
-
 function isYear(str: string): boolean {
   const num = Number(str);
   return Number.isInteger(num) && num >= MIN_YEAR && num <= MAX_YEAR;
@@ -52,16 +38,6 @@ function isCommunity(str: string): boolean {
 
 function isHolidaySlug(str: string): boolean {
   return str in HOLIDAY_SLUGS;
-}
-
-function findHoliday(holidays: Holiday[], slug: string): Holiday | null {
-  const slugInfo = HOLIDAY_SLUGS[slug];
-  if (!slugInfo) return null;
-
-  return holidays.find((h) =>
-    h.name === slugInfo.name ||
-    slugInfo.searchTerms.some((term) => h.name.toLowerCase().includes(term))
-  ) ?? null;
 }
 
 // Only pre-render indexable years (aligned with sitemap.xml)
@@ -415,6 +391,7 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
   const date = new Date(holiday.date + "T00:00:00");
   const isSunday = date.getDay() === 0;
   const { week, year: isoYear } = isoWeek(date);
+  const mondayText = isSunday ? substituteMondayText(holidays, holiday) : null;
 
   // Get other years for this holiday
   const otherYears = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => {
@@ -434,7 +411,7 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
   const faqs = [
     {
       question: `¿Qué día cae ${holiday.name} en ${year}?`,
-      answer: `En ${year}, ${holiday.name} cae el <strong>${capitalize(weekdayName(date))}</strong>, ${formatLong(date)}.${isSunday ? " Como cae en domingo, no hay día de descanso adicional." : ""}`,
+      answer: `En ${year}, ${holiday.name} cae el <strong>${capitalize(weekdayName(date))}</strong>, ${formatLong(date)}.${mondayText ? ` ${mondayText}` : isSunday ? " Como cae en domingo, no hay día de descanso adicional." : ""}`,
     },
     {
       question: `¿${holiday.name} es festivo en toda España?`,
@@ -489,6 +466,7 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
           <p className="mt-2 text-muted">
             Semana {week} · Año ISO {isoYear}
           </p>
+          {mondayText && <p className="mt-3 text-forest-dark">{mondayText}</p>}
         </header>
 
         {/* Date Card */}

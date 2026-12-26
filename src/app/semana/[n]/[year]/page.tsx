@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqBlock from "@/components/FaqBlock";
 import RelatedLinks from "@/components/RelatedLinks";
+import { holidayPageHref } from "@/lib/holiday-slugs";
 import { nationalHolidaysForYear } from "@/lib/holidays";
 import { SITE_URL } from "@/lib/site";
 import { getWeekFacts, calculateWorkingDays } from "@/lib/week-facts";
@@ -36,7 +37,7 @@ type WeekData = {
   monday: Date;
   sunday: Date;
   days: DayInfo[];
-  holidays: { name: string; date: string }[];
+  holidays: { name: string; date: string; href: string | null }[];
   parity: "par" | "impar";
   totalWeeksInYear: number;
 };
@@ -119,7 +120,7 @@ function getWeekData(week: number, year: number): WeekData | null {
     monday,
     sunday,
     days,
-    holidays: weekHolidays.map((h) => ({ name: h.name, date: h.date })),
+    holidays: weekHolidays.map((h) => ({ name: h.name, date: h.date, href: holidayPageHref(h) })),
     parity: week % 2 === 0 ? "par" : "impar",
     totalWeeksInYear: totalWeeks,
   };
@@ -322,6 +323,10 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
     { label: "Semanas pares e impares", href: "/semanas-pares-e-impares" },
     { label: "Calculadora de días", href: "/calculadora-dias-entre-fechas" },
     { label: "Días laborables 2027", href: "/dias-laborables-2027" },
+    // Semanas de verano: cuando se planifican las vacaciones principales.
+    ...(week >= 27 && week <= 35
+      ? [{ label: `Planificar vacaciones en la semana ${week}`, href: "/planificador-vacaciones" }]
+      : []),
   ];
 
   return (
@@ -425,7 +430,15 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
                 >
                   <span className="text-xl">🎉</span>
                   <div>
-                    <p className="font-medium text-forest-dark">{holiday.name}</p>
+                    <p className="font-medium text-forest-dark">
+                      {holiday.href ? (
+                        <Link href={holiday.href} className="underline underline-offset-2 hover:text-olive-dark">
+                          {holiday.name}
+                        </Link>
+                      ) : (
+                        holiday.name
+                      )}
+                    </p>
                     <p className="text-sm text-muted">
                       {formatLong(new Date(holiday.date + "T00:00:00"))}
                     </p>
