@@ -75,6 +75,7 @@ function monthRows(year: number, month: number): Date[][] {
 type HolidayInfo = {
   name: string;
   type: "day_off" | "observance";
+  moved?: boolean;
   scope: "national" | "regional" | "local";
 };
 
@@ -121,6 +122,7 @@ export default function CalendarYearView({
         name: holiday.name,
         type: holiday.type,
         scope: holiday.scope,
+        moved: Boolean(holiday.observanceDate),
       });
       map.set(holiday.date, existing);
     }
@@ -162,12 +164,13 @@ export default function CalendarYearView({
   const daysOffCount = useMemo(() => {
     const dates = new Set<string>();
     holidayMap.forEach((holidays, date) => {
-      if (holidays.some(h => h.type === "day_off")) {
+      // Without a community selected, a moved Monday is not a national day off.
+      if (holidays.some(h => h.type === "day_off" && (communitySlug || !h.moved))) {
         dates.add(date);
       }
     });
     return dates.size;
-  }, [holidayMap]);
+  }, [holidayMap, communitySlug]);
 
   const communityName = regionalData.communities.find(c => c.slug === communitySlug)?.name;
   const islandName = CANARY_ISLANDS.find(i => i.slug === islandSlug)?.name;
