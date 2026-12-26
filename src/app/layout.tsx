@@ -10,20 +10,23 @@ import "./globals.css";
 
 // Latin subsets of the Google Fonts variable files, kept in the repo so a build
 // never depends on fonts.googleapis.com. Licences: src/app/fonts/OFL-*.txt.
+// "optional" instead of "swap": a font that arrives after the first paint is kept
+// for the next page, because swapping it in re-wrapped lines and moved the
+// calendar (CLS up to 0.14 on desktop).
 const playfair = localFont({
   src: [
     { path: "./fonts/playfair-display-latin.woff2", weight: "400 700", style: "normal" },
     { path: "./fonts/playfair-display-latin-italic.woff2", weight: "400 700", style: "italic" },
   ],
   variable: "--font-playfair",
-  display: "swap",
+  display: "optional",
   adjustFontFallback: "Times New Roman",
 });
 
 const plusJakarta = localFont({
   src: [{ path: "./fonts/plus-jakarta-sans-latin.woff2", weight: "300 800", style: "normal" }],
   variable: "--font-jakarta",
-  display: "swap",
+  display: "optional",
   adjustFontFallback: "Arial",
 });
 
