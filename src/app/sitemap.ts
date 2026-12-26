@@ -1,3 +1,4 @@
+import { MOON_YEARS } from "@/lib/fases-lunares";
 import type { MetadataRoute } from "next";
 import { indexableFooterPageSlugs } from "@/lib/footer-pages";
 import { TERRITORIES } from "@/lib/holidays";
@@ -175,7 +176,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "puentes-2027",
     "cambio-horario-2027",
     "dias-laborables-2027",
-    "fases-lunares-2027",
+    ...MOON_YEARS.map((year) => `fases-lunares-${year}`),
     // Tools (widget is embed-only, its landing page is widget-numero-semana in footer pages)
     "calculadora-dias-entre-fechas",
     "calculadora-sumar-dias",

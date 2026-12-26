@@ -99,6 +99,9 @@ export default function CalendarYearContent({
             ...[year - 1, year + 1]
               .filter(hasYearPages)
               .map((other) => ({ label: `Calendario ${other}`, href: calendarYearHref(other) })),
+            ...(year >= 2027 && year <= 2035
+              ? [{ label: `Fases lunares ${year}`, href: `/fases-lunares-${year}` }]
+              : []),
             { label: "Calendario imprimible y plantillas", href: "/calendario-imprimible" },
           ]}
         />
