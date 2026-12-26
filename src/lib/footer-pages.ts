@@ -112,7 +112,7 @@ const homeCardPages: Record<string, FooterPage> = {
     "Festivos 2026",
     "Consulta los festivos nacionales de 2026 según la resolución BOE-A-2025-21667 publicada el 28 de octubre de 2025.",
     "Añade los festivos de tu comunidad autónoma y los dos festivos locales de tu municipio para completar tu calendario laboral.",
-    [{ label: "Calendario 2026", href: "/calendario/2026" }, { label: "Fuentes", href: "/fuentes" }, { label: "Festivos 2027", href: "/festivos-2027" }],
+    [{ label: "Calendario 2026", href: "/calendario/2026" }, { label: "Fuentes", href: "/fuentes" }, { label: "Festivos 2027", href: "/festivos/2027" }],
   ),
   "festivos-2027": createResourcePage(
     "Festivos de 2027 en España",
@@ -120,7 +120,7 @@ const homeCardPages: Record<string, FooterPage> = {
     "Festivos 2027",
     "Consulta los festivos nacionales de 2027 según la resolución BOE-A-2026-21254 publicada el 13 de octubre de 2026.",
     "Añade los festivos de tu comunidad autónoma y los dos festivos locales de tu municipio para completar tu calendario laboral.",
-    [{ label: "Calendario 2027", href: "/calendario-2027" }, { label: "Fuentes", href: "/fuentes" }, { label: "Festivos 2026", href: "/festivos-2026" }],
+    [{ label: "Calendario 2027", href: "/calendario-2027" }, { label: "Fuentes", href: "/fuentes" }, { label: "Festivos 2026", href: "/festivos/2026" }],
   ),
   "festivos-por-comunidad": createResourcePage(
     "Festivos por comunidad autónoma",

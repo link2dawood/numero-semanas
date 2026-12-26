@@ -57,7 +57,7 @@ export default function NextEvent({ event }: NextEventProps) {
       {isRegionalSubstitute && (
         <p className="mb-1 text-xs font-medium text-amber-200/80">
           <Link
-            href={`/festivos-${event.date.getFullYear()}#sustituciones`}
+            href={`/festivos/${event.date.getFullYear()}`}
             className="underline underline-offset-2 hover:text-amber-100"
           >
             Festivo en {event.territories!.length} comunidades
