@@ -6,7 +6,7 @@ import FaqBlock from "@/components/FaqBlock";
 import RelatedLinks from "@/components/RelatedLinks";
 import { holidayPageHref } from "@/lib/holiday-slugs";
 import { nationalHolidaysForYear } from "@/lib/holidays";
-import { SITE_URL } from "@/lib/site";
+import { FIRST_PLANNING_YEAR, SITE_URL, calendarYearHref, weeksYearHref } from "@/lib/site";
 import { getWeekFacts, calculateWorkingDays } from "@/lib/week-facts";
 import { getWeekUniqueContent } from "@/lib/week-unique-content";
 import {
@@ -48,7 +48,7 @@ const MAX_YEAR = 2035; // Maximum year the page can render
 const NOINDEX_BEFORE_YEAR = 2025; // Historical pages get noindex to reduce index bloat
 // Static generation range - aligned with sitemap.xml to avoid crawl waste
 const STATIC_FIRST_YEAR = 2025;
-const STATIC_LAST_YEAR = Math.min(new Date().getFullYear() + 2, 2035);
+const STATIC_LAST_YEAR = 2035;
 const MONTHS_ES = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
@@ -316,13 +316,14 @@ export default async function WeekYearPage({ params }: WeekYearPageProps) {
   // exactly one BreadcrumbList on non-homepage pages.
 
   // Enhanced related links for better internal linking
+  const planningYear = Math.max(FIRST_PLANNING_YEAR, year);
   const relatedLinks = [
-    { label: `Calendario ${year}`, href: `/calendario/${year}` },
-    { label: `Todas las semanas de ${year}`, href: `/semanas/${year}` },
+    { label: `Calendario ${year}`, href: calendarYearHref(year) },
+    { label: `Todas las semanas de ${year}`, href: weeksYearHref(year) },
     { label: `Festivos ${year}`, href: `/festivos/${year}` },
     { label: "Semanas pares e impares", href: "/semanas-pares-e-impares" },
     { label: "Calculadora de días", href: "/calculadora-dias-entre-fechas" },
-    { label: "Días laborables 2027", href: "/dias-laborables-2027" },
+    { label: `Días laborables ${planningYear}`, href: `/dias-laborables-${planningYear}` },
     // Semanas de verano: cuando se planifican las vacaciones principales.
     ...(week >= 27 && week <= 35
       ? [{ label: `Planificar vacaciones en la semana ${week}`, href: "/planificador-vacaciones" }]

@@ -100,7 +100,13 @@ export default function CalendarYearContent({
               .filter(hasYearPages)
               .map((other) => ({ label: `Calendario ${other}`, href: calendarYearHref(other) })),
             ...(year >= 2027 && year <= 2035
-              ? [{ label: `Fases lunares ${year}`, href: `/fases-lunares-${year}` }]
+              ? [
+                  { label: `Festivos ${year}`, href: `/festivos/${year}` },
+                  { label: `Puentes ${year}`, href: `/puentes-${year}` },
+                  { label: `Días laborables ${year}`, href: `/dias-laborables-${year}` },
+                  { label: `Cambio de hora ${year}`, href: `/cambio-horario-${year}` },
+                  { label: `Fases lunares ${year}`, href: `/fases-lunares-${year}` },
+                ]
               : []),
             { label: "Planificador de vacaciones", href: "/planificador-vacaciones" },
             { label: "Calendario imprimible y plantillas", href: "/calendario-imprimible" },

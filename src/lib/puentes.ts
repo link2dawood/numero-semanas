@@ -42,7 +42,7 @@ export function calculatePuentes(year: number): Puente[] {
         bridgeDate: addDays(date, -1),
         bridgeDay: "lunes",
         totalDays: 4,
-        description: `${holiday.name} cae en martes. Tomando el lunes libre, consigues 4 dias de descanso.`,
+        description: `${holiday.name} cae en martes. Tomando el lunes libre, consigues 4 días de descanso.`,
         type: "puente",
       });
     }
@@ -55,7 +55,7 @@ export function calculatePuentes(year: number): Puente[] {
         bridgeDate: addDays(date, 1),
         bridgeDay: "viernes",
         totalDays: 4,
-        description: `${holiday.name} cae en jueves. Tomando el viernes libre, consigues 4 dias de descanso.`,
+        description: `${holiday.name} cae en jueves. Tomando el viernes libre, consigues 4 días de descanso.`,
         type: "puente",
       });
     }
@@ -68,7 +68,7 @@ export function calculatePuentes(year: number): Puente[] {
         bridgeDate: addDays(date, -1), // Take Mon-Tue or Thu-Fri
         bridgeDay: "lunes y martes (o jueves y viernes)",
         totalDays: 5,
-        description: `${holiday.name} cae en miercoles. Tomando 2 dias libres, puedes conseguir 5 dias de descanso.`,
+        description: `${holiday.name} cae en miércoles. Tomando 2 días libres, puedes conseguir 5 días de descanso.`,
         type: "acueducto",
       });
     }

@@ -13,23 +13,33 @@ import {
   getSource,
   type TerritorySlug,
 } from "@/lib/holidays";
-import { SITE_URL } from "@/lib/site";
+import {
+  LAST_HOLIDAY_YEAR,
+  LAST_REGIONAL_HOLIDAY_YEAR,
+  SITE_URL,
+  calendarYearHref,
+} from "@/lib/site";
 import { capitalize, formatLong, weekdayName, isoWeek } from "@/lib/weeks";
 
 type SubPageProps = { params: Promise<{ slug: string; sub: string }> };
 
 const MIN_YEAR = 2020; // Minimum year the page can render
-const MAX_YEAR = 2028; // Maximum year with verified holiday data
+const MAX_YEAR = LAST_HOLIDAY_YEAR; // National dates are computed for the whole horizon
 const NOINDEX_BEFORE_YEAR = 2025; // Historical pages get noindex
 // Static generation range - aligned with sitemap.xml
 const STATIC_FIRST_YEAR = 2025;
-const STATIC_LAST_YEAR = 2028;
+const STATIC_LAST_YEAR = LAST_HOLIDAY_YEAR;
 const TERRITORY_SLUGS = new Set(TERRITORIES.map((t) => t.slug));
 const TERRITORY_MAP = new Map(TERRITORIES.map((t) => [t.slug, t.name]));
 
 function isYear(str: string): boolean {
   const num = Number(str);
   return Number.isInteger(num) && num >= MIN_YEAR && num <= MAX_YEAR;
+}
+
+/** Regional calendars stop earlier: each community sets its days every year. */
+function isCommunityYear(str: string): boolean {
+  return isYear(str) && Number(str) <= LAST_REGIONAL_HOLIDAY_YEAR;
 }
 
 function isCommunity(str: string): boolean {
@@ -47,7 +57,7 @@ export function generateStaticParams() {
 
   // Community + Year combinations (indexable years only)
   for (const territory of TERRITORIES) {
-    for (let year = STATIC_FIRST_YEAR; year <= STATIC_LAST_YEAR; year++) {
+    for (let year = STATIC_FIRST_YEAR; year <= LAST_REGIONAL_HOLIDAY_YEAR; year++) {
       params.push({ slug: territory.slug, sub: String(year) });
     }
   }
@@ -68,7 +78,7 @@ export async function generateMetadata({ params }: SubPageProps): Promise<Metada
   const { slug, sub } = await params;
 
   // Pattern: community/year (e.g., madrid/2027)
-  if (isCommunity(slug) && isYear(sub)) {
+  if (isCommunity(slug) && isCommunityYear(sub)) {
     const year = Number(sub);
     const name = TERRITORY_MAP.get(slug as TerritorySlug);
     const shouldIndex = year >= NOINDEX_BEFORE_YEAR;
@@ -125,7 +135,7 @@ export default async function SubPage({ params }: SubPageProps) {
   const { slug, sub } = await params;
 
   // Pattern: community/year (e.g., madrid/2027)
-  if (isCommunity(slug) && isYear(sub)) {
+  if (isCommunity(slug) && isCommunityYear(sub)) {
     return <CommunityYearContent community={slug} year={Number(sub)} />;
   }
 
@@ -161,7 +171,9 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
   const faqs = [
     {
       question: `¿Cuántos festivos hay en ${name} en ${year}?`,
-      answer: `En ${name} hay <strong>${holidays.length} días festivos</strong> en ${year}: ${national.length} nacionales y ${regional.length} autonómicos${local.length ? `, más ${local.length} locales comunes` : ""}. Consulta los festivos locales restantes de tu municipio.`,
+      answer: !verified
+        ? `El calendario de ${year} todavía no se ha publicado. El BOE lo publica en otoño de ${year - 1}, con los festivos que ${name} elige para ese año.`
+        : `En ${name} hay <strong>${holidays.length} días festivos</strong> en ${year}: ${national.length} nacionales y ${regional.length} autonómicos${local.length ? `, más ${local.length} locales comunes` : ""}. Consulta los festivos locales restantes de tu municipio.`,
     },
     {
       question: `¿Los festivos de ${name} se aplican en toda la comunidad?`,
@@ -176,11 +188,11 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
 
   const relatedLinks = [
     { label: `Festivos nacionales ${year}`, href: `/festivos/${year}` },
-    { label: `Calendario ${year}`, href: `/calendario/${year}` },
+    { label: `Calendario ${year}`, href: calendarYearHref(year) },
     year > MIN_YEAR
       ? { label: `${name} ${year - 1}`, href: `/festivos/${community}/${year - 1}` }
       : null,
-    year < MAX_YEAR
+    year < LAST_REGIONAL_HOLIDAY_YEAR
       ? { label: `${name} ${year + 1}`, href: `/festivos/${community}/${year + 1}` }
       : null,
   ].filter(Boolean) as { label: string; href: string }[];
@@ -220,7 +232,11 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
           </h1>
           <p className="mt-3 text-lg text-muted">
             Calendario con festivos nacionales y autonómicos{local.length ? ", incluidos los festivos locales comunes verificados" : ""}.{" "}
-            <strong>{holidays.length} días</strong> festivos en total.
+            {verified ? (
+              <><strong>{holidays.length} días</strong> festivos en total.</>
+            ) : (
+              <>Fechas previstas: faltan los festivos que {name} fija cada año y el BOE publica en otoño de {year - 1}.</>
+            )}
           </p>
         </header>
 
@@ -297,7 +313,7 @@ function CommunityYearContent({ community, year }: { community: string; year: nu
             Otros años
           </h2>
           <div className="flex flex-wrap gap-2">
-            {Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => {
+            {Array.from({ length: LAST_REGIONAL_HOLIDAY_YEAR - MIN_YEAR + 1 }, (_, i) => {
               const y = MIN_YEAR + i;
               const isActive = y === year;
               return (
@@ -429,7 +445,7 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
   const relatedLinks = [
     { label: `Todos los festivos ${year}`, href: `/festivos/${year}` },
     { label: `Semana ${week} de ${year}`, href: `/semana/${week}/${year}` },
-    { label: `Calendario ${year}`, href: `/calendario/${year}` },
+    { label: `Calendario ${year}`, href: calendarYearHref(year) },
   ];
 
   // Note: BreadcrumbList JSON-LD is emitted by the Breadcrumbs component.
@@ -467,6 +483,11 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
             Semana {week} · Año ISO {isoYear}
           </p>
           {mondayText && <p className="mt-3 text-forest-dark">{mondayText}</p>}
+          {!hasVerifiedData(year) && (
+            <p className="mt-3 text-sm text-muted">
+              Fecha calculada. El BOE publica el calendario laboral de {year} en otoño de {year - 1}.
+            </p>
+          )}
         </header>
 
         {/* Date Card */}
@@ -493,7 +514,9 @@ function HolidayContent({ year, holidaySlug }: { year: number; holidaySlug: stri
             <p className="text-muted">
               {holiday.name} es un <strong>festivo nacional</strong> y se celebra en las{" "}
               <strong>17 comunidades autónomas</strong> y las 2 ciudades autónomas de España.
-              Es un día de descanso laboral en todo el territorio nacional.
+              {isSunday
+                ? "Este año cae en domingo, así que el descanso del lunes depende de cada comunidad."
+                : "Es un día de descanso laboral en todo el territorio nacional."}
             </p>
           </section>
         )}

@@ -4,6 +4,7 @@
  */
 
 import { nationalHolidaysForYear } from "./holidays";
+import { dateToIso } from "./weeks";
 
 export type MonthWorkingDays = {
   month: number;
@@ -57,7 +58,7 @@ function countHolidaysInMonth(year: number, month: number, holidays: Set<string>
 
   for (let day = 1; day <= daysInMonth; day++) {
     const date = new Date(year, month, day);
-    const dateStr = date.toISOString().split("T")[0];
+    const dateStr = dateToIso(date);
     const dayOfWeek = date.getDay();
 
     // Only count holidays that fall on weekdays
@@ -71,7 +72,8 @@ function countHolidaysInMonth(year: number, month: number, holidays: Set<string>
 
 export function calculateWorkingDays(year: number): YearWorkingDays {
   const holidays = nationalHolidaysForYear(year)
-    .filter(h => h.type === "day_off")
+    // El lunes que sustituye a un festivo en domingo no es festivo en toda España.
+    .filter(h => h.type === "day_off" && !h.observanceDate)
     .map(h => h.date);
   const holidaySet = new Set(holidays);
 

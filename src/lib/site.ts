@@ -15,6 +15,17 @@ export const DEFAULT_OG_IMAGE = {
 export const FIRST_LISTED_YEAR = 2020;
 export const LAST_LISTED_YEAR = 2035;
 
+/** Festivos nacionales: calculables para todo el horizonte publicado. */
+export const LAST_HOLIDAY_YEAR = LAST_LISTED_YEAR;
+/** Festivos autonómicos: cada comunidad los fija cada año, no se calculan más allá. */
+export const LAST_REGIONAL_HOLIDAY_YEAR = 2028;
+/** Puentes, cambio de hora y días laborables tienen página propia desde 2027. */
+export const FIRST_PLANNING_YEAR = 2027;
+export const PLANNING_YEARS = Array.from(
+  { length: LAST_LISTED_YEAR - FIRST_PLANNING_YEAR + 1 },
+  (_, index) => FIRST_PLANNING_YEAR + index,
+);
+
 export function hasYearPages(year: number): boolean {
   return Number.isInteger(year) && year >= FIRST_LISTED_YEAR && year <= LAST_LISTED_YEAR;
 }

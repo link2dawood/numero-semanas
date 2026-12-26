@@ -33,14 +33,14 @@ export function getDSTChanges(year: number): DSTChange[] {
       date: springForward,
       type: "spring",
       changeDescription: "Se adelanta 1 hora",
-      timeChange: "A las 2:00 seran las 3:00",
+      timeChange: "A las 2:00 serán las 3:00",
       newOffset: "UTC+2 (CEST - Horario de verano)",
     },
     {
       date: fallBack,
       type: "fall",
       changeDescription: "Se atrasa 1 hora",
-      timeChange: "A las 3:00 seran las 2:00",
+      timeChange: "A las 3:00 serán las 2:00",
       newOffset: "UTC+1 (CET - Horario de invierno)",
     },
   ];

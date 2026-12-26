@@ -1062,6 +1062,14 @@ const HOLIDAY_DATA: Record<number, RegionalHolidayData> = {
 // ============================================================================
 
 /**
+ * El traslado al lunes lo decide cada comunidad. Mientras el BOE no publica el
+ * calendario, el nombre lo dice en todas las páginas que muestran el festivo.
+ */
+function substituteMondayName(name: string, isVerified: boolean): string {
+  return `Lunes siguiente a ${name}${isVerified ? "" : " (según la comunidad)"}`;
+}
+
+/**
  * Returns national holidays for a year (basic set without regional filtering).
  */
 export function nationalHolidaysForYear(year: number): Holiday[] {
@@ -1081,7 +1089,7 @@ export function nationalHolidaysForYear(year: number): Holiday[] {
       holidays.push({ date, name, scope: "national", type: "observance" });
       holidays.push({
         date: addDays(date, 1),
-        name: `Lunes siguiente a ${name}`,
+        name: substituteMondayName(name, isVerified),
         scope: "national",
         type: "day_off",
         observanceDate: date,
@@ -1112,7 +1120,7 @@ export function nationalHolidaysForYear(year: number): Holiday[] {
       } else {
         holidays.push({
           date: mondayDate,
-          name: `Lunes siguiente a ${name}`,
+          name: substituteMondayName(name, isVerified),
           scope: "national",
           type: "day_off",
           observanceDate: date,
@@ -1158,7 +1166,7 @@ export function holidaysForYearAndTerritory(
       holidays.push({ date, name, scope: "national", type: "observance" });
       holidays.push({
         date: addDays(date, 1),
-        name: `Lunes siguiente a ${name}`,
+        name: substituteMondayName(name, isVerified),
         scope: "national",
         type: "day_off",
         observanceDate: date,
@@ -1192,7 +1200,7 @@ export function holidaysForYearAndTerritory(
       } else {
         holidays.push({
           date: mondayDate,
-          name: `Lunes siguiente a ${name}`,
+          name: substituteMondayName(name, isVerified),
           scope: "national",
           type: "day_off",
           observanceDate: date,
@@ -1301,7 +1309,8 @@ export function hasVerifiedData(year: number): boolean {
  * Get the BOE source for a year.
  */
 export function getSource(year: number): string | undefined {
-  return HOLIDAY_DATA[year]?.source;
+  // Los años sin publicar no tienen referencia del BOE.
+  return hasVerifiedData(year) ? HOLIDAY_DATA[year].source : undefined;
 }
 
 /**
