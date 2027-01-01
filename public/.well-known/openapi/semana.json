@@ -1,0 +1,110 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NumeroSemanas - Semana API",
+    "description": "API para obtener el número de semana ISO 8601 de cualquier fecha",
+    "version": "1.0.0",
+    "contact": {
+      "name": "NumeroSemanas",
+      "url": "https://www.numerosemanas.es/contacto"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://www.numerosemanas.es",
+      "description": "Producción"
+    }
+  ],
+  "paths": {
+    "/api/v1/semana": {
+      "get": {
+        "operationId": "getWeekNumber",
+        "summary": "Obtener número de semana ISO 8601",
+        "description": "Devuelve el número de semana ISO 8601 y el año correspondiente para una fecha dada",
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": true,
+            "description": "Fecha en formato ISO 8601 (YYYY-MM-DD)",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2027-01-01"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Número de semana calculado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["fecha", "semana", "anio", "sistema"],
+                  "properties": {
+                    "fecha": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "La fecha de entrada",
+                      "example": "2027-01-01"
+                    },
+                    "semana": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 53,
+                      "description": "Número de semana ISO 8601 (1-53)",
+                      "example": 53
+                    },
+                    "anio": {
+                      "type": "integer",
+                      "description": "Año ISO de la semana (puede diferir del año calendario)",
+                      "example": 2026
+                    },
+                    "sistema": {
+                      "type": "string",
+                      "const": "ISO 8601",
+                      "description": "Sistema de numeración de semanas utilizado"
+                    }
+                  }
+                },
+                "example": {
+                  "fecha": "2027-01-01",
+                  "semana": 53,
+                  "anio": 2026,
+                  "sistema": "ISO 8601"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fecha inválida o no proporcionada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Indica una fecha válida con el formato YYYY-MM-DD."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "operationId": "corsPreflightSemana",
+        "summary": "CORS preflight",
+        "responses": {
+          "204": {
+            "description": "Preflight OK"
+          }
+        }
+      }
+    }
+  }
+}
