@@ -4,6 +4,7 @@ import CookieConsent from "@/components/CookieConsent";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import SiteChrome from "@/components/SiteChrome";
+import WebMCPTools from "@/components/WebMCPTools";
 import { SITE_URL } from "@/lib/site";
 import { isoWeek, parseIsoDate } from "@/lib/weeks";
 import "./globals.css";
@@ -37,6 +38,11 @@ export const metadata: Metadata = {
     "Consulta el número de semana actual en España, explora calendarios ISO, festivos y semanas pares o impares.",
   other: {
     google: "notranslate",
+    // Search for Agents discovery meta tags
+    "agent:instructions": "Busca contenido sobre semanas ISO, calendarios, festivos y herramientas de fecha en España.",
+    "agent:endpoint": `${SITE_URL}/.well-known/search?q={query}`,
+    "agent:method": "GET",
+    "agent:documentation": `${SITE_URL}/.well-known/search`,
   },
 };
 
@@ -63,6 +69,7 @@ export default function RootLayout({
   return (
     <html lang="es-ES" translate="no" suppressHydrationWarning className={`${playfair.variable} ${plusJakarta.variable} scroll-smooth`}>
       <body className="min-h-screen antialiased">
+        <WebMCPTools />
         <SiteChrome>
           <Header week={week} weekYear={weekYear} />
         </SiteChrome>

@@ -5,9 +5,49 @@ const CONSOLIDATED = new Map(consolidatedRedirects.map(({ source, destination })
 const YEAR_ALIASES = new Map(yearAliasRedirects.map(({ source, destination }) => [source, destination]));
 
 /**
+ * RFC 8288 Link headers for agent discovery.
+ * @see https://www.rfc-editor.org/rfc/rfc8288
+ * @see https://www.rfc-editor.org/rfc/rfc9727
+ */
+const LINK_HEADERS = [
+  '</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"',
+  '</sitemap.xml>; rel="sitemap"; type="application/xml"',
+  '</api/v1/semana>; rel="service-doc"; title="Semana API"',
+].join(", ");
+
+/**
+ * Paths that should not be converted to markdown.
+ */
+const MARKDOWN_EXCLUDED_PREFIXES = [
+  "/api/",
+  "/_next/",
+  "/favicon",
+  "/robots.txt",
+  "/sitemap",
+  "/.well-known/",
+];
+
+/**
+ * Check if Accept header requests markdown.
+ * @see https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/
+ */
+function acceptsMarkdown(request: NextRequest): boolean {
+  const accept = request.headers.get("accept") ?? "";
+  return accept.includes("text/markdown");
+}
+
+/**
+ * Check if path should be excluded from markdown conversion.
+ */
+function isMarkdownExcluded(pathname: string): boolean {
+  return MARKDOWN_EXCLUDED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+/**
  * - Path normalisation, always a single permanent hop with the query string kept:
  *   consolidated URLs → primary page (301), /path/ → /path (308).
  *   Combinations resolve in the same hop.
+ * - Markdown for Agents: requests with Accept: text/markdown get markdown response.
  * - STAGING_BASIC_AUTH="user:password" puts the whole site behind HTTP Basic
  *   Auth (recommended for any publicly reachable staging/preview host).
  * Authentication is read at request time.
@@ -27,7 +67,36 @@ export function middleware(request: NextRequest) {
     });
   }
 
-  return NextResponse.next();
+  const pathname = request.nextUrl.pathname;
+
+  // Markdown for Agents: rewrite to markdown API if Accept: text/markdown
+  // Skip if already a markdown API request or excluded path
+  // Skip if _format=html is set (internal request from markdown API)
+  if (
+    acceptsMarkdown(request) &&
+    !isMarkdownExcluded(pathname) &&
+    !request.nextUrl.searchParams.has("_format")
+  ) {
+    const markdownUrl = new URL(`/api/markdown${pathname}`, request.url);
+    // Preserve query string except _format
+    request.nextUrl.searchParams.forEach((value, key) => {
+      if (key !== "_format") {
+        markdownUrl.searchParams.set(key, value);
+      }
+    });
+    return NextResponse.rewrite(markdownUrl);
+  }
+
+  // Add RFC 8288 Link headers for agent discovery on HTML pages
+  // Add Vary: Accept for proper cache separation
+  const response = NextResponse.next();
+  const accept = request.headers.get("accept") ?? "";
+  if (accept.includes("text/html") || pathname === "/") {
+    response.headers.set("Link", LINK_HEADERS);
+  }
+  // Always add Vary: Accept for content negotiation
+  response.headers.set("Vary", "Accept");
+  return response;
 }
 
 function normalizedUrl(request: NextRequest): NextResponse | null {

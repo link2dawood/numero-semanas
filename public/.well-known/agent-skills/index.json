@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "week-number-api",
+      "type": "skill-md",
+      "description": "Get ISO 8601 week number for any date",
+      "url": "https://www.numerosemanas.es/.well-known/agent-skills/week-number-api/SKILL.md",
+      "digest": "sha256:a225e3acc8d01d797e70f0ce8250ef09cdd0687dc80cbc07d24f5eaec958d67f"
+    },
+    {
+      "name": "holidays-api",
+      "type": "skill-md",
+      "description": "Get Spanish national holidays for any year",
+      "url": "https://www.numerosemanas.es/.well-known/agent-skills/holidays-api/SKILL.md",
+      "digest": "sha256:26411f29cae2fbdff04ea50d9ef8800e258ac0b517db4f15ff0d6beda1559f61"
+    },
+    {
+      "name": "site-search",
+      "type": "skill-md",
+      "description": "Search for content across the entire site",
+      "url": "https://www.numerosemanas.es/.well-known/agent-skills/site-search/SKILL.md",
+      "digest": "sha256:f01d6bf82b5066ddb4821124ae3ac539113dc6f0ed0aaaaa01334f209f93184a"
+    }
+  ]
+}

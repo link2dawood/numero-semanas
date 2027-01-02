@@ -1,0 +1,135 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NumeroSemanas - Festivos API",
+    "description": "API para obtener los días festivos nacionales de España",
+    "version": "1.0.0",
+    "contact": {
+      "name": "NumeroSemanas",
+      "url": "https://www.numerosemanas.es/contacto"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://www.numerosemanas.es",
+      "description": "Producción"
+    }
+  ],
+  "paths": {
+    "/api/v1/festivos": {
+      "get": {
+        "operationId": "getHolidays",
+        "summary": "Obtener festivos nacionales de España",
+        "description": "Devuelve la lista de días festivos nacionales para un año dado",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "description": "Año para el que se solicitan los festivos (2020-2035)",
+            "schema": {
+              "type": "integer",
+              "minimum": 2020,
+              "maximum": 2035,
+              "example": 2027
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de festivos obtenida correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["year", "festivos"],
+                  "properties": {
+                    "year": {
+                      "type": "integer",
+                      "description": "Año solicitado",
+                      "example": 2027
+                    },
+                    "festivos": {
+                      "type": "array",
+                      "description": "Lista de festivos nacionales",
+                      "items": {
+                        "type": "object",
+                        "required": ["date", "name", "scope", "type"],
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Fecha del festivo",
+                            "example": "2027-01-01"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Nombre del festivo",
+                            "example": "Año Nuevo"
+                          },
+                          "scope": {
+                            "type": "string",
+                            "enum": ["national", "regional", "local"],
+                            "description": "Ámbito del festivo"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": ["day_off", "observance"],
+                            "description": "Tipo de festivo"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "year": 2027,
+                  "festivos": [
+                    {
+                      "date": "2027-01-01",
+                      "name": "Año Nuevo",
+                      "scope": "national",
+                      "type": "day_off"
+                    },
+                    {
+                      "date": "2027-01-06",
+                      "name": "Epifanía del Señor",
+                      "scope": "national",
+                      "type": "day_off"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Año inválido o fuera de rango",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Indica un año válido entre 2020 y 2035."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "operationId": "corsPreflightFestivos",
+        "summary": "CORS preflight",
+        "responses": {
+          "204": {
+            "description": "Preflight OK"
+          }
+        }
+      }
+    }
+  }
+}
